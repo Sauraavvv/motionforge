@@ -26,7 +26,7 @@ Ready-made styles are drawn by Chrome, Edge, Chromium or Brave. Windows already 
 
 - Videos are made on their computer. Projects and movies go to `MotionForge` in their home folder. `MOTIONFORGE_WORKSPACE` changes that.
 - The server explains itself through `get_guide`, so no skill file is needed.
-- A new version arrives at the next start after you push it. Add `@v1.0.0` or another tag after the address to stay on one version.
+- A new version arrives at the next start after you push it. Add `@v1.1.0` or another tag after the address to stay on one version.
 - The first start downloads the repository, so the published one leaves out the movies in `media` and the ZIP in `archive`. If the first start is too slow for the client, run `uvx --from git+https://github.com/Sauraavvv/motionforge motionforge looks` once in a terminal and start the client again.
 - Keep [NOTICE.md](motionforge/web/NOTICE.md) and the license files with it.
 
