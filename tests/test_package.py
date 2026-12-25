@@ -12,11 +12,11 @@ from test_jobs import Workspace
 from motionforge import browser,core,looks,score
 
 HOME=Path(__file__).resolve().parents[1]
-BOOK=tomllib.loads((HOME/'pyproject.toml').read_text())
+BOOK=tomllib.loads((HOME/'pyproject.toml').read_text(encoding='utf-8'))
 
 class PackageTests(unittest.TestCase):
     def test_the_installer_asks_for_the_tested_versions(self):
-        self.assertEqual(BOOK['project']['dependencies'],(HOME/'requirements.txt').read_text().split())
+        self.assertEqual(BOOK['project']['dependencies'],(HOME/'requirements.txt').read_text(encoding='utf-8').split())
 
     def test_an_installed_copy_works_by_itself(self):
         """Lay the files out as the installer does, and use them with an empty home folder."""
@@ -29,8 +29,8 @@ class PackageTests(unittest.TestCase):
                 (shutil.copytree if (HOME/source).is_dir() else shutil.copyfile)(HOME/source,place/target)
             env={key:value for key,value in os.environ.items() if not key.startswith('MOTIONFORGE_')}
             def run(*words):
-                done=subprocess.run([sys.executable,'-B','-m','motionforge',*words],cwd=home,env={**env,'HOME':str(home),'PYTHONPATH':str(place)},
-                                    capture_output=True,text=True)
+                done=subprocess.run([sys.executable,'-B','-m','motionforge',*words],cwd=home,env={**env,'HOME':str(home),'USERPROFILE':str(home),'PYTHONPATH':str(place)},
+                                    capture_output=True,encoding='utf-8')
                 self.assertEqual(done.returncode,0,done.stderr)
                 return done.stdout.strip()
             rev=run('new','first','--template','dawn','--shape','portrait')
@@ -39,7 +39,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(picture.parent,home/'MotionForge'/'previews')
             self.assertTrue(picture.is_file())
             told=subprocess.run([sys.executable,'-B','-c','from motionforge import core; print(core.guide())'],cwd=home,
-                                env={**env,'HOME':str(home),'PYTHONPATH':str(place)},capture_output=True,text=True).stdout.strip()
+                                env={**env,'HOME':str(home),'USERPROFILE':str(home),'PYTHONPATH':str(place)},capture_output=True,encoding='utf-8').stdout.strip()
             self.assertEqual(told,core.guide())
             self.assertFalse(told.startswith('---'))
 

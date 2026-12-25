@@ -14,7 +14,7 @@ CAPITAL=.727  # Inter's cap height. Centering on it keeps descenders from shifti
 @lru_cache(maxsize=1)
 def coverage():
     """Characters the bundled fonts can draw, from a list written when the fonts were added."""
-    ranges=json.loads((Path(__file__).parent/'fonts'/'coverage.json').read_text())
+    ranges=json.loads((Path(__file__).parent/'fonts'/'coverage.json').read_text(encoding='utf-8'))
     return {code for first,last in ranges for code in range(first,last+1)}
 
 def unsupported(text):
@@ -37,7 +37,7 @@ def title(text,size,weight,align,color,x,y,width,height):
 def artwork(path,kind,width,height):
     if kind=='png':
         return Image.open(path).convert('RGBA').resize((width,height),Image.Resampling.LANCZOS)
-    return raster(Path(path).read_text(),width,height)
+    return raster(Path(path).read_text(encoding='utf-8'),width,height)
 
 def fade(sheet,opacity):
     if opacity>=1: return sheet

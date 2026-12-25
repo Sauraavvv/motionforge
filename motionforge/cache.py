@@ -16,7 +16,7 @@ def digest(*parts):
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
 
 # Editing a painter or upgrading a drawing library retires old frames. There is no version number to forget.
-BACKEND=digest(*(Path(module.__file__).read_text() for module in (render,puppet,vector,motion)),PIL.__version__,resvg_py.__version__)
+BACKEND=digest(*(Path(module.__file__).read_text(encoding='utf-8') for module in (render,puppet,vector,motion)),PIL.__version__,resvg_py.__version__)
 
 def cached(doc,index,passes=None,short=None):
     """Return RGB bytes and whether they were reused. A crossfade keeps its two shots apart on disk and blends them
@@ -60,5 +60,8 @@ def trim(name='cache',limit=None):
     for _,length,path in sorted(files):
         if size<=limit:
             break
-        path.unlink(missing_ok=True)
+        try:
+            path.unlink(missing_ok=True)
+        except PermissionError:
+            continue  # On Windows a file stays while somebody reads it.
         size-=length

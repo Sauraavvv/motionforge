@@ -1,11 +1,9 @@
 """Checks a machine can do. People still judge acting, style and story, and leave their remarks as notes."""
 import json
-import shutil
-import subprocess
 import tempfile
 from pathlib import Path
 import time
-from . import audio,looks,motion,vector
+from . import audio,looks,motion,system,vector
 from .core import Look,Model,Project,Puppet,Title,database,read
 from .render import SCENERY,rest
 
@@ -26,9 +24,10 @@ def clock(doc,frame):
 
 def check_file(doc,start,end,path,heard):
     """Decode a finished movie and compare it with the timeline. A mismatch stops it from being published."""
-    if not shutil.which('ffprobe'):
+    probe=system.tool('ffprobe')
+    if not probe:
         return
-    done=subprocess.run(['ffprobe','-v','error','-count_frames','-show_streams','-of','json',str(path)],capture_output=True,text=True)
+    done=system.run([probe,'-v','error','-count_frames','-show_streams','-of','json',str(path)])
     if done.returncode or done.stderr.strip():
         raise RuntimeError(f'The finished movie does not decode cleanly. {done.stderr.strip()[-300:]}')
     streams={item['codec_type']:item for item in json.loads(done.stdout)['streams']}

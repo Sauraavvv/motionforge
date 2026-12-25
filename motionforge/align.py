@@ -11,6 +11,7 @@ from math import cos,log,log10,pi
 from operator import add,mul,sub
 import subprocess
 import unicodedata
+from . import system
 from .words import DATA,SOUND,spoken
 
 RATE=16000
@@ -83,7 +84,7 @@ def level(rows):
 def hear(path):
     """The samples of any sound file at 16 kHz."""
     from .export import ffmpeg
-    done=subprocess.run([ffmpeg(),'-v','error','-nostdin','-protocol_whitelist','file','-i',str(path),'-vn','-ac','1','-ar',str(RATE),'-f','s16le','-'],capture_output=True)
+    done=subprocess.run([ffmpeg(),'-v','error','-nostdin','-protocol_whitelist','file','-i',str(path),'-vn','-ac','1','-ar',str(RATE),'-f','s16le','-'],capture_output=True,**system.QUIET)
     if done.returncode: raise ValueError('FFmpeg cannot read this sound')
     return array('h',done.stdout)
 

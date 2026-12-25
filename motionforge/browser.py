@@ -4,27 +4,23 @@ Chrome runs without a window and with an empty profile of its own, never the use
 port is opened. Every request is answered from this folder or refused, so a page can reach neither the internet nor
 other files. One process serves a whole session, because every launch costs a second."""
 import base64
-import fcntl
 from functools import lru_cache
 import io
 import json
 import os
 from pathlib import Path
 import re
-import select
 import shutil
-import signal
-import subprocess
 import tempfile
 import time
 import weakref
 from PIL import Image
-from . import looks
+from . import looks,system
 from .cache import digest,trim
 from .core import folder,publish
 
-WEB=Path(__file__).with_name('web')
-FONTS=Path(__file__).with_name('fonts')
+WEB=Path(__file__).resolve().with_name('web')
+FONTS=WEB.with_name('fonts')
 HOST='https://motionforge.invalid/'  # Never looked up. Requests are answered before they leave Chrome.
 LIMIT=int(os.environ.get('MOTIONFORGE_PASS_CACHE_MB',2048))*1024*1024
 PATIENCE=120
@@ -36,50 +32,45 @@ FLAGS=['--headless=new','--remote-debugging-pipe','--no-first-run','--no-default
        '--disable-background-networking','--disable-component-update','--disable-sync','--disable-default-apps','--mute-audio',
        '--hide-scrollbars','--force-color-profile=srgb','--disable-lcd-text','--font-render-hinting=none','--password-store=basic',
        '--use-mock-keychain','--disable-gpu-rasterization',
-       '--host-resolver-rules=MAP * ~NOTFOUND','--disable-features=Translate,OptimizationHints,MediaRouter']
+       '--host-resolver-rules=MAP * ~NOTFOUND','--disable-features=Translate,OptimizationHints,MediaRouter',
+       *(['--enable-unsafe-swiftshader'] if system.WINDOWS else [])]  # Lets a computer without a graphics card draw 3D, slowly.
 
 def binary():
     for path in (os.environ.get('MOTIONFORGE_CHROME'),'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
                  '/Applications/Chromium.app/Contents/MacOS/Chromium','/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
                  '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
-                 *map(shutil.which,('google-chrome','chromium','chromium-browser'))):
+                 *map(shutil.which,('google-chrome','chromium','chromium-browser')),
+                 *system.installed('Google/Chrome/Application/chrome.exe','Chromium/Application/chrome.exe',
+                                   'Microsoft/Edge/Application/msedge.exe','BraveSoftware/Brave-Browser/Application/brave.exe')):
         if path and Path(path).is_file(): return path
     raise RuntimeError('This style needs Google Chrome, Chromium, Edge or Brave. Install one, or set MOTIONFORGE_CHROME to its executable')
 
 @lru_cache(maxsize=1)
 def version():
     """Chrome updates itself, and a new version may draw a hair differently. Its main number retires old passes."""
-    text=subprocess.run([binary(),'--version'],capture_output=True,text=True,timeout=60).stdout
+    text=system.release(binary())
     found=re.search(r'(\d+)\.\d+\.\d+',text)
     if not found or int(found[1])<120:
         raise RuntimeError(f'This style needs Chrome 120 or later. Found {text.strip() or "no version"}')
     return found[1]
 
-def stop(process):
-    """End Chrome and its helpers at once. Left to end by themselves, they would still save files into the profile."""
-    try: os.killpg(process.pid,signal.SIGKILL)
-    except (ProcessLookupError,PermissionError): process.kill()
-    process.wait()
+def stop(process,room):
+    """End Chrome and its helpers at once. Left to end by themselves, they would still save files into the profile.
+    Windows keeps their files locked for a moment longer."""
+    system.end(process)
+    for _ in range(40):
+        shutil.rmtree(room,ignore_errors=True)
+        if not Path(room).exists(): break
+        time.sleep(.05)
 
 class Page:
     """One tab of one Chrome."""
     def __init__(self):
         self.room=tempfile.TemporaryDirectory(prefix='motionforge-web-',ignore_cleanup_errors=True)
         self.files,self.count,self.buffer,self.faults,self.loaded={},0,b'',[],None
-        ends=[*os.pipe(),*os.pipe()]
-        # The shell hands them over as 3 and 4, where Chrome expects them, so none of ours may already be 3 or 4.
-        high=[fcntl.fcntl(end,fcntl.F_DUPFD_CLOEXEC,10) for end in ends]
-        for end in ends: os.close(end)
-        theirs,self.ours,self.back,answer=high
-        try:
-            self.process=subprocess.Popen(['/bin/sh','-c',f'exec "$0" "$@" 3<&{theirs} 4>&{answer}',binary(),*FLAGS,
-                                           f'--user-data-dir={self.room.name}','about:blank'],pass_fds=[theirs,answer],
-                                          stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
-        finally:
-            os.close(theirs)
-            os.close(answer)
-        # Also runs when the program ends with an open page, and then before the profile is deleted.
-        self.stop=weakref.finalize(self,stop,self.process)
+        self.process,self.ours,self.reader=system.converse([binary(),*FLAGS,f'--user-data-dir={self.room.name}','about:blank'])
+        # Also runs when the program ends with an open page.
+        self.stop=weakref.finalize(self,stop,self.process,self.room.name)
         self.session=None
         target=next(t for t in self.call('Target.getTargets')['targetInfos'] if t['type']=='page')['targetId']
         self.session=self.call('Target.attachToTarget',targetId=target,flatten=True)['sessionId']
@@ -92,7 +83,7 @@ class Page:
         message={'id':self.count,'method':method,'params':params,**({'sessionId':self.session} if self.session else {})}
         data=memoryview(json.dumps(message).encode()+b'\0')
         while data:
-            try: data=data[os.write(self.ours,data):]
+            try: data=data[system.feed(self.ours,data):]
             except BrokenPipeError: raise RuntimeError('Chrome stopped unexpectedly') from None
         return self.count
 
@@ -107,9 +98,8 @@ class Page:
 
     def next(self,deadline):
         while b'\0' not in self.buffer:
-            if not select.select([self.back],[],[],max(0,deadline-time.monotonic()))[0]:
-                raise RuntimeError(f'Chrome did not answer for {PATIENCE} seconds, so it was stopped')
-            data=os.read(self.back,1<<20)
+            data=self.reader.get(deadline)
+            if data is None: raise RuntimeError(f'Chrome did not answer for {PATIENCE} seconds, so it was stopped')
             if not data: raise RuntimeError('Chrome stopped unexpectedly')
             self.buffer+=data
         line,self.buffer=self.buffer.split(b'\0',1)
@@ -176,11 +166,8 @@ class Page:
 
     def close(self):
         self.stop()
-        for end in (self.ours,self.back): os.close(end)
-        for _ in range(40):
-            self.room.cleanup()
-            if not Path(self.room.name).exists(): break
-            time.sleep(.05)
+        os.close(self.ours)
+        self.room.cleanup()
 
 class Session:
     """Call it with the pose of a scene to get a transparent image. Chrome starts at the first picture that is not cached."""

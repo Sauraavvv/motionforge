@@ -40,7 +40,7 @@ class CrossfadeTests(Film):
         again=edits(done['revision'],{'op':'set_crossfade','shot':'b','frames':0})['revision']
         self.assertEqual(read(again).shots,read(cut).shots)
         # A cut leaves no trace in the file, so revisions saved before crossfades existed keep their IDs.
-        self.assertNotIn('crossfade',(folder('scenes')/f'{again}.json').read_text())
+        self.assertNotIn('crossfade',(folder('scenes')/f'{again}.json').read_text(encoding='utf-8'))
         longer=edits(again,{'op':'set_crossfade','shot':'b','frames':8},{'op':'resize_shot','shot':'a','frames':30})['revision']
         self.assertEqual(self.layout(longer),[('a',0,30),('b',22,46),('c',46,70)])
 

@@ -8,7 +8,7 @@ from PIL import ImageChops,ImageStat
 from test_edit import edits
 from test_jobs import Workspace
 from test_layers import poses
-from motionforge import blender,core,edit,jobs
+from motionforge import blender,core,edit,jobs,system
 from motionforge.core import Scene,read,save
 from motionforge.render import frame,sheet
 
@@ -43,8 +43,12 @@ class PassTests(Workspace):
         super().setUp()
         self.log=core.folder('fake')/'log.txt'
         fake=core.folder('fake')/'blender'
-        fake.write_text(FAKE.format(python=sys.executable,log=str(self.log)))
+        fake.write_text(FAKE.format(python=sys.executable,log=str(self.log)),encoding='utf-8')
         fake.chmod(0o755)
+        if system.WINDOWS:  # Windows does not read the first line of a script.
+            start=fake.with_suffix('.cmd')
+            start.write_text(f'@"{sys.executable}" "{fake}" %*\n')
+            fake=start
         for patcher in (mock.patch.dict(os.environ,{'MOTIONFORGE_BLENDER':str(fake)}),mock.patch.object(jobs,'wake')):
             patcher.start()
             self.addCleanup(patcher.stop)

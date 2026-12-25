@@ -1,0 +1,42 @@
+# Runs the tests on a real Windows computer, and then installs MotionForge there with the one command that users type.
+name: Windows
+on:
+  push:
+    branches: [main, windows]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: choco install ffmpeg -y --no-progress
+      - run: uv venv --python 3.13 && uv pip install -r requirements.txt
+      - run: .venv\Scripts\python tests\all.py
+  command:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      SOURCE: git+https://github.com/${{ github.repository }}@${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: script
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: choco install ffmpeg -y --no-progress
+      - name: Claude Code connects
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude mcp add --scope user motionforge -- uvx --from $env:SOURCE motionforge serve
+          claude mcp get motionforge
+          claude mcp get motionforge | Select-String Connected -Quiet | ForEach-Object { if (-not $_) { exit 1 } }
+      - name: A new user makes a video
+        run: uv run --no-project --python 3.13 --with mcp==1.27.2 python script\tests\new_user.py $env:SOURCE out
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: video
+          path: out

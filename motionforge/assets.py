@@ -11,7 +11,7 @@ import time
 import wave
 import xml.etree.ElementTree as XML
 from PIL import Image
-from . import align,rigs
+from . import align,rigs,system
 from .core import RIGGED,ROLES,Graphic,Model,database,folder,publish
 from .vector import raster
 
@@ -85,9 +85,8 @@ def check_glb(path):
 def convert_sound(source,target):
     """Store all sound as 48 kHz 16-bit WAV, so frame to sample conversion happens once."""
     from .export import ffmpeg
-    done=subprocess.run([ffmpeg(),'-v','error','-nostdin','-protocol_whitelist','file','-i',str(source),'-vn','-ac','2' if channels(source)>1 else '1',
-                         '-ar',str(RATE),'-c:a','pcm_s16le','-map_metadata','-1','-fflags','+bitexact','-flags:a','+bitexact','-y',str(target)],
-                        capture_output=True,text=True)
+    done=system.run([ffmpeg(),'-v','error','-nostdin','-protocol_whitelist','file','-i',str(source),'-vn','-ac','2' if channels(source)>1 else '1',
+                         '-ar',str(RATE),'-c:a','pcm_s16le','-map_metadata','-1','-fflags','+bitexact','-flags:a','+bitexact','-y',str(target)])
     if done.returncode:
         raise ValueError(f'FFmpeg cannot read this sound: {done.stderr.strip()[-300:]}')
     with wave.open(str(target)) as sound:
@@ -96,8 +95,7 @@ def convert_sound(source,target):
         return {'samples':sound.getnframes(),'channels':sound.getnchannels(),'seconds':round(sound.getnframes()/RATE,3)}
 
 def channels(source):
-    probe=subprocess.run(['ffprobe','-v','error','-select_streams','a:0','-show_entries','stream=channels','-of','csv=p=0',str(source)],
-                         capture_output=True,text=True)
+    probe=system.run([system.tool('ffprobe') or 'ffprobe','-v','error','-select_streams','a:0','-show_entries','stream=channels','-of','csv=p=0',str(source)])
     return int(re.sub(r'\D','',probe.stdout.split('\n')[0]) or 1)
 
 def bring(path,name=None,allowed='unspecified',source=None,words=None):

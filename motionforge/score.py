@@ -42,7 +42,7 @@ def music(name,seconds=None,props=None):
     looks.check(name,props)
     seconds=looks.duration(name,props) if seconds is None else seconds
     if not 1<=seconds<=60: raise ValueError('Music takes 1 to 60 seconds')
-    source=f'MotionForge score {digest(PAGE.read_text(),looks.stamp(name),json.dumps([name,seconds,looks.fill(name,props)],sort_keys=True))[:16]}'
+    source=f'MotionForge score {digest(PAGE.read_text(encoding='utf-8'),looks.stamp(name),json.dumps([name,seconds,looks.fill(name,props)],sort_keys=True))[:16]}'
     with database() as db: known=[row['id'] for row in db.execute('SELECT id FROM assets WHERE source=?',(source,))]
     for asset in known:
         if (folder('assets')/f'{asset}.wav').is_file(): return assets.find(asset)

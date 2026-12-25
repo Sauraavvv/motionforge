@@ -1,11 +1,10 @@
 """Shared export path, including graceful failure and atomic publication."""
 from contextlib import suppress
-import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
-from . import audio,engines,quality
+from . import audio,engines,quality,system
 from .cache import cached,trim
 from .core import folder,revision
 
@@ -16,11 +15,9 @@ COLOR=('scale=out_color_matrix=bt709:out_range=tv,'
 
 def ffmpeg():
     """Check what an export needs before it starts, not halfway through."""
-    binary=shutil.which('ffmpeg')
-    if not binary and Path('/opt/homebrew/bin/ffmpeg').is_file():
-        binary='/opt/homebrew/bin/ffmpeg'
+    binary=system.tool('ffmpeg')
     if not binary:
-        raise RuntimeError('MP4 export needs FFmpeg with libx264. Install it, for example with brew install ffmpeg')
+        raise RuntimeError(f'MP4 export needs FFmpeg with libx264. Install it, for example with {"winget install Gyan.FFmpeg" if system.WINDOWS else "brew install ffmpeg"}')
     if shutil.disk_usage(folder('renders')).free<RESERVE:
         raise RuntimeError('Export needs at least 1 GB of free disk space')
     return binary
@@ -41,11 +38,11 @@ def encode(doc,start,end,path,tick=lambda done,reused,passes:None):
           *(['-c:a','aac','-b:a','192k'] if heard else ['-an']),
           '-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart',str(path)]
     log=path.with_suffix('.log')
-    with engines.Session() as passes, open(log,'wb') as errors, subprocess.Popen(args,stdin=subprocess.PIPE,stderr=errors) as proc:
+    with engines.Session() as passes, open(log,'wb') as errors, subprocess.Popen(args,stdin=subprocess.PIPE,stderr=errors,**system.QUIET) as proc:
         try:
             for i in range(start,end):
                 data,reused=cached(doc,i,passes)
-                proc.stdin.write(data)
+                system.feed(proc.stdin,data)
                 tick(i+1-start,reused,passes.rendered)
                 if i%240==239:
                     trim()
@@ -56,11 +53,11 @@ def encode(doc,start,end,path,tick=lambda done,reused,passes:None):
             raise
         finally:
             with suppress(BrokenPipeError):
-                proc.stdin.close()
+                system.feed(proc.stdin)
         status=proc.wait()
     trim()
     if status!=0:
-        raise RuntimeError(f'FFmpeg export failed: {log.read_text(errors="replace").strip()[-400:]}')
+        raise RuntimeError(f'FFmpeg export failed: {log.read_text(encoding="utf-8",errors="replace").strip()[-400:]}')
     quality.check_file(doc,start,end,path,heard)
 
 def movie(doc):
@@ -68,5 +65,5 @@ def movie(doc):
     with tempfile.TemporaryDirectory(dir=folder('renders')) as tmp:
         draft=Path(tmp)/'draft.mp4'
         encode(doc,0,doc.frames,draft)
-        os.replace(draft,target)
+        system.replace(draft,target)
     return str(target)

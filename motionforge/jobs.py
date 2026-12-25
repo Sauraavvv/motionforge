@@ -1,25 +1,23 @@
 """Local render queue. One worker drains it in its own process, so a render outlives the client that asked for it."""
 from contextlib import contextmanager
-import fcntl
 import os
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 import tempfile
 import time
 import traceback
 import uuid
-from . import audio,cache,core,engines,export
+from . import audio,cache,core,engines,export,system
 from .cache import BACKEND,digest
 from .core import database,folder,read
 
 ATTEMPTS=3
-ENGINE=digest(BACKEND,*(Path(module.__file__).read_text() for module in (export,audio,cache,core)))
+ENGINE=digest(BACKEND,*(Path(module.__file__).read_text(encoding='utf-8') for module in (export,audio,cache,core)))
 
 def source():
     """Everything this package is made of right now, to notice an edit while a worker is running."""
-    return digest(*(path.read_text() for path in sorted(Path(__file__).parent.glob('*.py'))))
+    return digest(*(path.read_text(encoding='utf-8') for path in sorted(Path(__file__).parent.glob('*.py'))))
 
 LOADED=source()
 
@@ -76,13 +74,10 @@ def finish(db,job,state,error=None,states="'running'"):
 @contextmanager
 def slot(inherited=None):
     """Yield whether this process now owns the only worker slot. The system releases it if the process dies."""
-    with open(folder('')/'worker.lock','w') if inherited is None else os.fdopen(inherited,'w') as handle:
-        try:
-            fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        except BlockingIOError:
-            yield None
-        else:
-            yield handle
+    handle=system.lock(folder('')/'worker.lock') if inherited is None else system.adopt(inherited)
+    try: yield handle
+    finally:
+        if handle: handle.close()
 
 workers=[]
 
@@ -100,10 +95,8 @@ def wake():
             if not db.execute("UPDATE jobs SET starts=starts+1 WHERE status IN ('queued','running')").rowcount:
                 return
         workers[:]=[old for old in workers if old.poll() is None]
-        workers.append(subprocess.Popen(
-            [sys.executable,'-m','motionforge','worker','--slot',str(handle.fileno())],
-            cwd=core.ROOT,env={**os.environ,'MOTIONFORGE_WORKSPACE':str(core.STORE)},
-            pass_fds=[handle.fileno()],start_new_session=True,stdin=subprocess.DEVNULL,stdout=log,stderr=log))
+        workers.append(system.detach([sys.executable,'-m','motionforge','worker','--slot'],handle,log,
+                                     {**os.environ,'MOTIONFORGE_WORKSPACE':str(core.STORE)},cwd=core.ROOT))
 
 def work(inherited=None):
     """Drain the queue and exit. The loop looks again after release, so a job submitted during exit is not lost.
@@ -152,7 +145,7 @@ def run(job):
             with database() as db:
                 # One transaction decides and publishes, so a cancel lands before it or after it.
                 if finish(db,job['id'],'succeeded'):
-                    os.replace(draft,job['output'])
+                    system.replace(draft,job['output'])
     except Cancelled:
         pass
     except Exception as error:

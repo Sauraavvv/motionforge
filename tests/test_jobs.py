@@ -195,7 +195,7 @@ class WorkerTests(Workspace):
         self.assertEqual(popen.call_count,1)
 
     def test_worker_that_cannot_start_is_reported(self):
-        with mock.patch.object(jobs.sys,'executable','/usr/bin/false'):
+        with mock.patch.object(jobs.sys,'executable',shutil.which('false') or shutil.which('where')):
             job=jobs.submit(self.rev,0,2)['job']
             for _ in range(jobs.ATTEMPTS):
                 self.settle()

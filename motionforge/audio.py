@@ -5,9 +5,8 @@ import hashlib
 import json
 from operator import mul,sub
 from pathlib import Path
-import subprocess
 import wave
-from . import align,lips
+from . import align,lips,system
 from .assets import RATE,find,locate
 from .core import folder,publish
 
@@ -118,8 +117,7 @@ def mix(doc,start,end,path):
         chains.append(f'[{i}:a]{",".join(chain)}[a{i}]')
     chains.append(''.join(f'[a{i}]' for i in range(len(parts)))+f'amix=inputs={len(parts)}:normalize=0:duration=longest,'
                   f'apad,atrim=end_sample={total}[out]')
-    done=subprocess.run([*args,'-filter_complex',';'.join(chains),'-map','[out]','-ar',str(RATE),'-c:a','pcm_s16le',str(path)],
-                        capture_output=True,text=True)
+    done=system.run([*args,'-filter_complex',';'.join(chains),'-map','[out]','-ar',str(RATE),'-c:a','pcm_s16le',str(path)])
     if done.returncode:
         raise RuntimeError(f'The audio mix failed: {done.stderr.strip()[-400:]}')
     return True

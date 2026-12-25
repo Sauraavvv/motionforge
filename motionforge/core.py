@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
-from . import looks, motion
+from . import looks, motion, system
 
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parent
@@ -397,7 +397,11 @@ def publish(path,data):
     # Publish the fully written file atomically, even across two agent processes.
     with NamedTemporaryFile(dir=path.parent,delete=False) as tmp:
         tmp.write(data)
-    os.replace(tmp.name,path)
+    try:
+        system.replace(tmp.name,path)
+    except OSError:
+        os.unlink(tmp.name)
+        raise
 
 def revision(doc):
     return hashlib.sha256(doc.model_dump_json().encode()).hexdigest()[:24]

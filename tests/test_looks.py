@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from test_edit import edits
 from test_jobs import Workspace
 from test_layers import at,scene
-from motionforge import browser,cache,core,edit,engines,looks,quality,templates
+from motionforge import browser,cache,core,edit,engines,looks,quality,system,templates
 from motionforge.core import CANVAS,Look,read,save
 from motionforge.render import frame,poses
 
@@ -64,12 +64,12 @@ class BookTests(unittest.TestCase):
     def test_looks_read_no_clock_no_chance_and_no_network(self):
         for path in [*looks.ROOT.rglob('*.html'),*looks.ROOT.rglob('*.js'),*looks.ROOT.rglob('*.css')]:
             if 'vendor' in path.parts: continue
-            code=re.sub(r'/\*.*?\*/','',path.read_text(),flags=re.S)
+            code=re.sub(r'/\*.*?\*/','',path.read_text(encoding='utf-8'),flags=re.S)
             for word in ('Math.random','Date.now','new Date','performance.now','gsap','https://','XMLHttpRequest'):
                 self.assertNotIn(word,code.replace('http://www.w3.org',''),f'{path.name} in {path.parent.name}')
 
     def test_everything_borrowed_is_named_with_its_license(self):
-        notice=(looks.ROOT/'NOTICE.md').read_text()
+        notice=(looks.ROOT/'NOTICE.md').read_text(encoding='utf-8')
         for name in looks.every():
             source=looks.look(name)['source']
             if source['repository']:
@@ -219,7 +219,9 @@ class ChromeTests(Workspace):
         code='from motionforge import browser;page=browser.Page();print(page.room.name,page.process.pid)'
         room,number=subprocess.run([sys.executable,'-c',code],cwd=core.ROOT,capture_output=True,text=True,timeout=60,check=True).stdout.split()
         self.assertFalse(Path(room).exists())
-        with self.assertRaises(ProcessLookupError): os.kill(int(number),0)
+        if system.WINDOWS: self.assertNotIn(number,system.run(['tasklist','/FI',f'PID eq {number}']).stdout)
+        else:
+            with self.assertRaises(ProcessLookupError): os.kill(int(number),0)
 
     def test_a_real_look_comes_back_transparent_free_and_cached(self):
         doc=shot('line_steps')

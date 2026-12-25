@@ -81,6 +81,8 @@ def main():
     add('cancel','Stop a render job').add_argument('job')
     add('worker','Drain the render queue. submit starts this on its own').add_argument('--slot',type=int,help=argparse.SUPPRESS)
     args=p.parse_args()
+    # Windows would otherwise write in the old character set of the country, which has no Hindi.
+    for stream in (sys.stdout,sys.stderr): stream.reconfigure(encoding='utf-8')
     try:
         run(args)
     except (ValueError,RuntimeError,OSError) as error:

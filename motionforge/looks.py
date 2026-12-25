@@ -20,7 +20,7 @@ def names():
 @lru_cache(maxsize=None)
 def look(name):
     if name not in every(): raise ValueError(f'No look {name}. There are {", ".join(names())}')
-    return json.loads((FOLDER/name/'look.json').read_text())
+    return json.loads((FOLDER/name/'look.json').read_text(encoding='utf-8'))
 
 def defaults(name):
     return {key:rule['default'] for key,rule in look(name)['props'].items()}
