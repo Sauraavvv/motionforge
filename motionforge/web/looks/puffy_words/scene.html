@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/base.css"><script src="/base.js"></script>
+<style>
+@font-face{font-family:'Baloo';font-weight:800;src:url(/fonts/Baloo2.ttf)}
+#c{display:block;width:100vw;height:100vh}
+</style></head><body><canvas id="c"></canvas>
+<script>
+(() => {
+/* The letters are drawn flat, then a rubber sheet is blown up inside their outline: the height u solves "curvature = pressure" with u = 0 at
+   the edge. The shader walks along each ray until z*z < k*u, so front, back, bridges and holes are all true 3D for any script. */
+const W = LOOK.width, H = LOOK.height, P = LOOK.props, TALL = LOOK.tall;
+const canvas = document.getElementById('c'); canvas.width = W; canvas.height = H;
+const g = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true, alpha: false });
+g.getExtension('OES_texture_float_linear'); g.getExtension('EXT_color_buffer_float');
+const TW = TALL ? 1152 : 2048, TH = TALL ? 1408 : 1024;      // the sheet, in points
+const FACE = "800 %px 'Baloo', sans-serif";
+let mesh, left = 0, right = TW;
+function flat() {
+  const d = document.createElement('canvas'); d.width = TW; d.height = TH; const c = d.getContext('2d', { willReadFrequently: true });
+  const rows = P.lines.map((r) => r.trim()).filter(Boolean), n = Math.max(1, rows.length);
+  c.font = FACE.replace('%', 100);
+  const wide = Math.max(1, ...rows.map((r) => c.measureText(r).width)), px = Math.min(100 * TW * .82 / wide, TH * .9 / (n * .9 + .22));
+  c.font = FACE.replace('%', px); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = c.strokeStyle = '#fff'; c.lineJoin = 'round'; c.lineWidth = px * .03;
+  // The rows are centered by the ink they really have, because Hindi signs reach higher and lower than Latin letters.
+  const ink = rows.map((r) => c.measureText(r)), gap = px * .92, high = ink.length ? ink[0].actualBoundingBoxAscent + gap * (n - 1) + ink[n - 1].actualBoundingBoxDescent : 0;
+  rows.forEach((r, i) => { const y = (TH - high) / 2 + ink[0].actualBoundingBoxAscent + i * gap; c.fillText(r, TW / 2, y); c.strokeText(r, TW / 2, y); });
+  const w = Math.max(1, ...ink.map((m) => m.width)); left = (TW - w) / 2; right = (TW + w) / 2;
+  const data = c.getImageData(0, 0, TW, TH).data, cover = new Float32Array(TW * TH);
+  for (let i = 0; i < cover.length; i++) cover[i] = data[i * 4 + 3] / 255;
+  return cover;
+}
+function shrink(a, w, h) { const o = new Float32Array(w * h / 4); for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) o[(y * w / 4) + x / 2] = (a[y * w + x] + a[y * w + x + 1] + a[(y + 1) * w + x] + a[(y + 1) * w + x + 1]) / 4; return o; }
+function blow(cover, w, h, u, rounds, omega) {               // successive over-relaxation on one grid
+  const cells = []; for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (cover[y * w + x] > .5) cells.push(y * w + x);
+  const at = Int32Array.from(cells), f = 1 / (w * w);
+  for (let r = 0; r < rounds; r++) for (let i = 0; i < at.length; i++) { const k = at[i]; u[k] += omega * ((u[k - 1] + u[k + 1] + u[k - w] + u[k + w] + f) / 4 - u[k]); }
+  return u;
+}
+function inflate(cover) {
+  const levels = [[cover, TW, TH]]; while (levels.length < 4) { const [a, w, h] = levels[levels.length - 1]; levels.push([shrink(a, w, h), w / 2, h / 2]); }
+  let u = null, pw = 0;
+  for (let l = levels.length - 1; l >= 0; l--) {
+    const [a, w, h] = levels[l], next = new Float32Array(w * h);
+    if (u) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = y * w + x; if (a[k] > .5) next[k] = u[(y >> 1) * pw + (x >> 1)]; }
+    u = blow(a, w, h, next, [14, 24, 60, 260][l], [1.5, 1.7, 1.86, 1.93][l]); pw = w;
+  }
+  return u;
+}
+const QUAD = `#version 300 es
+void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0,1); }`;
+const KIND = ['candy', 'clay', 'chrome', 'gold', 'foil'].indexOf(P.material);
+const FS = `#version 300 es
+precision highp float; precision highp sampler2D; out vec4 o; uniform sampler2D sheet, soft; uniform float t, shot, grow[24]; uniform vec2 span; uniform vec3 tone, back; uniform mat3 rot;
+const vec2 R=vec2(${W}.,${H}.); const float A=${(TH / TW).toFixed(6)}, SIZE=${TALL ? '1.02' : '1.08'}, PUFF=${[7.2, 6.4, 7.6, 7.6, 9.5][KIND].toFixed(1)}; const int KIND=${KIND};
+float h1(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float vn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float air(float x){ float k=clamp((x*.5+.5-span.x)/(span.y-span.x),0.,1.)*22.; int i=int(k); return mix(grow[i],grow[i+1],fract(k)); }
+vec2 uv(vec2 p){ return vec2(p.x*.5+.5, .5-p.y*.5/A); }
+float U(vec2 p){ vec2 q=uv(p); if(any(lessThan(q,vec2(.002)))||any(greaterThan(q,vec2(.998)))) return 0.; return texture(sheet,q).r; }
+float body(vec3 p){ float k=air(p.x); return p.z*p.z-PUFF*k*k*U(p.xy); }
+// the studio: a dark room with a big window above, two strip lights, and the backdrop glowing from below
+vec3 studio(vec3 d){ float up=d.y*.5+.5; vec3 c=mix(back*.62,vec3(1.),smoothstep(.2,1.,up)*.55);
+  float win=smoothstep(.62,.74,d.y)*smoothstep(-.35,.1,d.z+.35), l=smoothstep(.055,.03,abs(d.x+.74))*smoothstep(.75,.5,abs(d.y-.05)), r=smoothstep(.10,.06,abs(d.x-.70))*smoothstep(.62,.4,abs(d.y-.12));
+  return c+vec3(2.6)*win+vec3(1.9)*l+vec3(1.25)*r; }
+vec3 mirror(vec3 d){ float y=d.y+.10*sin(d.x*5.+1.)+.05*sin(d.x*11.); vec3 sky=mix(vec3(.93,.96,1.),vec3(.16,.27,.56),smoothstep(.02,.85,y)), low=mix(vec3(.05,.05,.09),vec3(.80,.74,.84),smoothstep(-.02,-.9,y));
+  vec3 c=mix(low,sky,smoothstep(-.03,.03,y)); return c+vec3(2.2)*smoothstep(.70,.80,d.y)+vec3(1.4)*smoothstep(.05,.02,abs(d.x+.78))+back*.25; }
+vec3 shade(vec3 p, vec3 n, vec3 v){
+  vec3 L=normalize(vec3(-.45,.85,.62)); float nl=dot(n,L), wrap=clamp(nl*.5+.5,0.,1.), fr=pow(1.-max(dot(n,-v),0.),4.), deep=smoothstep(0.,.055,U(p.xy)*PUFF); vec3 r=reflect(v,n);
+  if(KIND==0){ vec3 c=tone*(.40+.84*wrap*wrap)+tone*tone*.45*(1.-wrap)+back*.20*max(-n.y,0.); c*=mix(.70,1.,deep); return c+studio(r)*(.085+.60*fr)+vec3(.5)*pow(max(dot(n,normalize(L-v)),0.),90.); }
+  if(KIND==1){ float b=0.; vec3 c=tone*(.44+1.02*wrap*wrap); c=mix(c,c*vec3(1.05,.98,.95),vn(p*9.)); c*=mix(.62,1.,deep); return c+vec3(.10)*pow(max(dot(n,normalize(L-v)),0.),14.)+back*.16*fr; }
+  if(KIND==2) return mirror(r)*mix(vec3(.90,.92,.97),vec3(1.),fr);
+  if(KIND==3) return mirror(r)*mix(vec3(1.05,.70,.26),vec3(1.,.93,.74),fr)*.98+vec3(.10,.045,0.);
+  vec3 c=mirror(r); float l=dot(c,vec3(.3,.6,.1)); return tone*(.16+.95*l)+vec3(.55)*smoothstep(1.1,2.4,l)+studio(r)*.22*fr; }
+void main(){ vec3 sum=vec3(0.);
+  for(int s=0;s<4;s++){ vec2 j=vec2(s&1,s>>1)*.5-.25, q=(gl_FragCoord.xy+j-.5*R)/R.x*2.;
+    vec3 ro=rot*vec3(0.,0.,5.2), rd=rot*normalize(vec3(q*.5/SIZE,-2.6)); // a long lens, so the letters keep their shape
+    // backdrop: a sweep with a pool of light, and the soft shadow of the letters
+    vec2 w=q; float pool=exp(-dot(w,w)*.21); vec3 c=back*mix(.74,1.10,pool);
+    vec2 sp=w/SIZE*.98+vec2(-.035,.075); float k=air(sp.x); float sh=0.; for(int i=0;i<4;i++){ float lod=3.5+float(i); sh+=textureLod(soft,uv(sp-vec2(0.,.012*float(i))),lod).r*.25; } c*=1.-.40*clamp(k,0.,1.)*smoothstep(0.,.75,sh);
+    float zmax=.36, a=(zmax-ro.z)/rd.z, b=(-zmax-ro.z)/rd.z; float step0=(b-a)/72.; float x=a, last=a; // step 36 lies exactly on the middle plane, where a letter is widest, so even a flat one is found
+     bool hit=false;
+    for(int i=0;i<=72;i++){ vec3 p=ro+rd*x; if(body(p)<0.){ hit=true; break; } last=x; x+=step0; }
+    if(hit){ float lo=last, hi=x; for(int i=0;i<9;i++){ float m=.5*(lo+hi); if(body(ro+rd*m)<0.) hi=m; else lo=m; } vec3 p=ro+rd*hi;
+      float e=2.2/${TW}.; vec3 n=vec3(body(p+vec3(e,0,0))-body(p-vec3(e,0,0)),body(p+vec3(0,e,0))-body(p-vec3(0,e,0)),4.*p.z*e);
+      n=normalize(n);
+      if(KIND==1){ vec3 f=p*vec3(26.,26.,26.)+floor(shot)*3.1; vec3 bump=vec3(vn(f),vn(f+7.),vn(f+13.))-.5; vec3 f2=p*vec3(7.)+floor(shot)*1.7; bump+=(vec3(vn(f2),vn(f2+5.),vn(f2+11.))-.5)*1.3; float ridge=sin(length(p.xy*vec2(1.,1.4)-vec2(vn(vec3(floor(p.xy*4.),2.)),0.))*260.)*.05; n=normalize(n+bump*.26+ridge*vec3(1.,1.,0.)*vn(p*6.)); }
+      if(KIND==4){ float edge=exp(-U(p.xy)*PUFF*60.); vec3 f=vec3(p.xy*vec2(19.,24.),1.); n=normalize(n+(vec3(vn(f),vn(f+9.),.5)-.5)*(.05+.60*edge)); }
+      c=shade(p,n,rd); }
+    sum+=c; }
+  vec3 c=sum*.25; c=c/(1.+max(max(c.r,max(c.g,c.b))-1.,0.)*.8); vec2 v=gl_FragCoord.xy/R-.5; c*=1.-.22*dot(v,v); c+=(h1(vec3(gl_FragCoord.xy,shot))-.5)*.012; o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.); }`;
+const build = (...parts) => { const p = g.createProgram(); [g.VERTEX_SHADER, g.FRAGMENT_SHADER].forEach((kind, i) => { const s = g.createShader(kind); g.shaderSource(s, parts[i]); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(s)); g.attachShader(p, s); }); g.linkProgram(p); return p; };
+function sheet(unit, data, mips) {
+  const x = g.createTexture(); g.activeTexture(g.TEXTURE0 + unit); g.bindTexture(g.TEXTURE_2D, x);
+  if (mips) { g.texImage2D(g.TEXTURE_2D, 0, g.R8, TW, TH, 0, g.RED, g.UNSIGNED_BYTE, data); g.generateMipmap(g.TEXTURE_2D); }
+  else g.texImage2D(g.TEXTURE_2D, 0, g.R32F, TW, TH, 0, g.RED, g.FLOAT, data);
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, mips ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+}
+const linear = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
+let prog; const at = (name) => g.getUniformLocation(prog, name);
+window.ready = fonts().then(() => {
+  const cover = flat(); prog = build(QUAD, FS); g.useProgram(prog); g.pixelStorei(g.UNPACK_ALIGNMENT, 1);
+  sheet(0, inflate(cover)); sheet(1, Uint8Array.from(cover, (v) => v * 255), true);
+  g.uniform1i(at('sheet'), 0); g.uniform1i(at('soft'), 1); g.uniform3fv(at('tone'), linear(P.color)); g.uniform3fv(at('back'), linear(P.back)); g.uniform2f(at('span'), left / TW, right / TW); g.viewport(0, 0, W, H);
+});
+const breath = (x) => x <= 0 ? 0 : 1 - Math.exp(-5.5 * x) * Math.cos(11 * x);        // over-inflates a little, then settles
+window.draw = (time) => {
+  const t = P.material === 'clay' ? Math.floor(time * 12 + 1e-6) / 12 : time;          // clay is animated on twos
+  const grow = Float32Array.from({ length: 24 }, (_, i) => .06 * Math.min(1, t * 8) + .94 * breath(t - .12 - i / 22 * .75) * (1 + .018 * Math.sin(t * 3 - i * .4)));
+  const y = .42 * Math.sin(t * 1.15 - .5) , x = -.10 + .09 * Math.sin(t * .9), z = .035 * Math.sin(t * 1.3 + 1), [a, b, c, d, e, f] = [Math.cos(y), Math.sin(y), Math.cos(x), Math.sin(x), Math.cos(z), Math.sin(z)];
+  const m = [[a * e + b * d * f, -a * f + b * d * e, b * c], [c * f, c * e, -d], [-b * e + a * d * f, b * f + a * d * e, a * c]];
+  g.useProgram(prog); g.uniform1fv(at('grow'), grow); g.uniform1f(at('t'), t); g.uniform1f(at('shot'), Math.floor(t * 12) % 4); g.uniformMatrix3fv(at('rot'), false, [0, 1, 2].flatMap((i) => m.map((row) => row[i])));
+  g.drawArrays(g.TRIANGLES, 0, 3); g.finish(); if (g.getError()) throw Error('The graphics card refused the picture');
+};
+})();
+</script></body></html>

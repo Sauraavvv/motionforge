@@ -1,0 +1,15 @@
+{
+ "title": "Auto rickshaw rush",
+ "space": "3D",
+ "about": "An arcade racer in a bazaar. A parcel rides on the roof, coins fly in, a cow stands in the way, and a ramp throws the rickshaw over a mango cart in slow motion.",
+ "duration": 6.5,
+ "props": {
+  "finish": {"type": "text", "default": "DELIVERED!", "min": 1, "max": 14, "about": "Large words at the finish"},
+  "bonus": {"type": "text", "default": "+500 hot & fresh", "min": 0, "max": 26, "about": "Line under them"},
+  "jump": {"type": "text", "default": "UD JA!", "min": 0, "max": 12, "about": "Word in the air"},
+  "plate": {"type": "text", "default": "BHAAGO", "min": 0, "max": 9, "about": "Number plate"},
+  "body": {"type": "color", "default": "#17915B", "about": "Lower half of the rickshaw"},
+  "roof": {"type": "color", "default": "#FFC928", "about": "Upper half"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

@@ -1,0 +1,51 @@
+{
+ "title": "Bold words on the beat",
+ "space": "2D",
+ "about": "Kinetic typography. One huge word per beat, each with its own move and color: slams, echoes, splits, outlines that fill, tilted tapes.",
+ "duration": 4,
+ "pace": [
+  "beat",
+  "words"
+ ],
+ "props": {
+  "words": {
+   "type": "lines",
+   "default": [
+    "STOP",
+    "SCROLLING",
+    "MAKE",
+    "SOMETHING",
+    "TODAY"
+   ],
+   "min": 1,
+   "max": 14,
+   "length": 16,
+   "about": "One word or two short ones per beat, in order. The last one stays"
+  },
+  "beat": {
+   "type": "number",
+   "default": 0.7,
+   "min": 0.3,
+   "max": 2,
+   "about": "Seconds for each word. Match the voice or the music"
+  },
+  "palette": {
+   "type": "choice",
+   "default": "sunset",
+   "options": [
+    "sunset",
+    "acid",
+    "candy",
+    "ink",
+    "royal"
+   ],
+   "about": "Colors"
+  }
+ },
+ "source": {
+  "repository": "",
+  "license": "MIT",
+  "author": "MotionForge",
+  "path": ""
+ }
+}

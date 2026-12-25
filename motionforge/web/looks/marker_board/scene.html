@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/base.css"><script src="/base.js"></script>
+<style>
+@font-face{font-family:'Kalam';font-weight:700;src:url(/fonts/Kalam-Bold.ttf)}
+#c{display:block;width:100vw;height:100vh}
+</style></head><body><canvas id="c"></canvas>
+<script>
+(() => {
+const W = LOOK.width, H = LOOK.height, P = LOOK.props, TALL = LOOK.tall;
+const canvas = document.getElementById('c'); canvas.width = W; canvas.height = H;
+const c = canvas.getContext('2d');
+const LOOKS = { white: ['#FBFBF7', '#1F2430', '#E9EAE4'], chalk: ['#24463B', '#F4F3E8', '#2C5145'], kraft: ['#D9B98C', '#33241A', '#CDAA7A'] };
+const [GROUND, INK, TONE] = LOOKS[P.board];
+const clamp = (x) => Math.min(1, Math.max(0, x)), ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const hash = (i, j = 0) => { let h = Math.imul(i | 0, 374761393) ^ Math.imul(j | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const noise = (x, s) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return (hash(i, s) * (1 - u) + hash(i + 1, s) * u) * 2 - 1; };
+// Shapes give points in a box of 200 x 200 around 0,0. A drawing is a list of [points, closed fill?].
+const line = (...p) => { const out = []; for (let i = 0; i < p.length - 1; i++) for (let k = 0; k <= 12; k++) out.push([p[i][0] + (p[i + 1][0] - p[i][0]) * k / 12, p[i][1] + (p[i + 1][1] - p[i][1]) * k / 12]); return out; };
+const arc = (x, y, rx, ry = rx, a = 0, b = 6.45) => Array.from({ length: 49 }, (_, i) => { const q = a + (b - a) * i / 48; return [x + Math.cos(q) * rx, y + Math.sin(q) * ry]; });
+const curve = (...p) => {             // a smooth line through the points
+  const out = [], at = (i) => p[Math.max(0, Math.min(p.length - 1, i))];
+  for (let i = 0; i < p.length - 1; i++) for (let k = 0; k <= 12; k++) {
+    const t = k / 12, [a, b, d, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    out.push([0, 1].map((n) => .5 * (2 * b[n] + (d[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * d[n] - e[n]) * t * t + (3 * b[n] - a[n] - 3 * d[n] + e[n]) * t ** 3)));
+  }
+  return out;
+};
+const box = (x, y, w, h) => line([x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]);
+const star = (n, r, q, x = 0, y = 0) => line(...Array.from({ length: n * 2 + 1 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / n, d = i % 2 ? q : r; return [x + Math.cos(a) * d, y + Math.sin(a) * d]; }));
+const DOODLES = {
+  bulb: [[curve([-22, 46], [-26, 22], [-54, -8], [-46, -58], [0, -84], [46, -58], [54, -8], [26, 22], [22, 46]), 1], [line([-22, 46], [22, 46])], [line([-20, 60], [20, 60])], [line([-14, 74], [14, 74])], [curve([-16, 40], [-18, 0], [-6, -14], [0, 0], [6, -14], [18, 0], [16, 40])], ...[-2, -1, 0, 1, 2].map((i) => { const a = -Math.PI / 2 + i * .62; return [line([Math.cos(a) * 76, -28 + Math.sin(a) * 76], [Math.cos(a) * 98, -28 + Math.sin(a) * 98])]; })],
+  laptop: [[box(-66, -62, 132, 92), 1], [line([-66, 30], [-92, 62], [92, 62], [66, 30])], [line([-24, 50], [24, 50])], [line([-40, -34], [-18, -16], [-40, 2])], [line([-6, 6], [34, 6])]],
+  megaphone: [[line([-60, -18], [44, -66], [44, 58], [-60, 14], [-60, -18]), 1], [curve([-60, -18], [-80, -2], [-60, 14])], [line([-42, 20], [-30, 66], [-8, 62], [-16, 32])], [line([62, -30], [90, -46])], [line([66, 0], [98, 0])], [line([62, 28], [90, 44])]],
+  coins: [[arc(-22, 54, 56, 18), 1], [curve([-78, 54], [-78, 74], [-22, 92], [34, 74], [34, 54])], [arc(-14, 22, 56, 18), 1], [curve([-70, 22], [-70, 42]), 0], [curve([42, 22], [42, 44])], [arc(28, -46, 40, 40), 1], [line([12, -62], [44, -62])], [line([12, -48], [44, -48])], [curve([18, -62], [40, -56], [34, -46], [16, -44], [40, -22])]],
+  person: [[arc(0, -50, 32), 1], [curve([-58, 84], [-52, 14], [0, -4], [52, 14], [58, 84])], [line([-58, 84], [58, 84])], [arc(-11, -54, 2, 3)], [arc(11, -54, 2, 3)], [curve([-13, -38], [0, -30], [13, -38])]],
+  phone: [[box(-46, -88, 92, 176), 1], [line([-46, -62], [46, -62])], [line([-46, 60], [46, 60])], [arc(0, 74, 6)], [curve([-20, 10], [0, -34], [20, 10])], [line([0, -30], [0, 34])]],
+  rocket: [[curve([-28, 46], [-34, -10], [0, -90], [34, -10], [28, 46]), 1], [line([-28, 46], [28, 46])], [arc(0, -18, 14)], [curve([-31, 8], [-62, 34], [-56, 64], [-28, 44])], [curve([31, 8], [62, 34], [56, 64], [28, 44])], [curve([-16, 54], [-10, 84], [0, 98], [10, 84], [16, 54])]],
+  clock: [[arc(0, 0, 80), 1], [line([0, 0], [0, -52])], [line([0, 0], [34, 18])], [line([0, -72], [0, -62])], [line([72, 0], [62, 0])], [line([0, 72], [0, 62])], [line([-72, 0], [-62, 0])]],
+  chart: [[line([-80, -80], [-80, 76], [86, 76])], [box(-58, 24, 30, 52), 1], [box(-12, -8, 30, 84), 1], [box(34, -44, 30, 120), 1], [curve([-64, 0], [-20, -34], [20, -48], [72, -90])], [line([48, -88], [74, -91], [68, -64])]],
+  heart: [[curve([0, 76], [-76, 4], [-70, -58], [-22, -68], [0, -28], [22, -68], [70, -58], [76, 4], [0, 76]), 1], [curve([-50, -24], [-46, -44], [-28, -48])]],
+  star: [[star(5, 90, 38), 1], [line([-104, -60], [-88, -50])], [line([104, -60], [88, -50])]],
+  question: [[curve([-42, -36], [-34, -78], [14, -86], [44, -52], [20, -14], [0, 6], [0, 34])], [arc(0, 66, 8), 1]],
+  house: [[line([-62, -8], [-62, 78], [62, 78], [62, -8]), 1], [line([-86, 8], [0, -78], [86, 8])], [box(-16, 24, 32, 54)], [box(28, 4, 22, 22)], [line([38, -40], [38, -70], [54, -70], [54, -24])]],
+  book: [[curve([0, -46], [-40, -66], [-88, -52], [-88, 56], [-40, 44], [0, 62]), 1], [curve([0, -46], [40, -66], [88, -52], [88, 56], [40, 44], [0, 62]), 1], [line([0, -46], [0, 62])], [curve([-68, -26], [-44, -32], [-20, -22])], [curve([-68, 0], [-44, -6], [-20, 4])], [curve([20, -22], [44, -32], [68, -26])], [curve([20, 4], [44, -6], [68, 0])]],
+  cart: [[line([-92, -64], [-64, -64], [-42, 26], [58, 26], [80, -40], [-58, -40]), 1], [arc(-26, 58, 14)], [arc(44, 58, 14)], [line([-50, -8], [68, -8])]],
+  globe: [[arc(0, 0, 80), 1], [arc(0, 0, 34, 80)], [line([-80, 0], [80, 0])], [curve([-68, -42], [0, -32], [68, -42])], [curve([-68, 42], [0, 32], [68, 42])]],
+};
+const length = (p) => { let d = 0; for (let i = 1; i < p.length; i++) d += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return d; };
+let pose = 0;                          // the hand draws a new copy eight times a second
+function stroke(points, part, wide, color, seed) {
+  if (part <= 0) return;
+  c.strokeStyle = color; c.lineCap = c.lineJoin = 'round';
+  const n = Math.max(1, Math.round((points.length - 1) * clamp(part)));
+  for (const over of P.board === 'chalk' ? [0, 1] : [0]) {
+    c.lineWidth = wide * (over ? .5 : 1); c.globalAlpha = P.board === 'chalk' ? .62 : 1; c.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const [x, y] = points[i], s = seed * 31 + pose * 7 + over * 3, w = wide * .22 + over;
+      const px = x + noise(i * .23, s) * w, py = y + noise(i * .23 + 40, s + 1) * w;
+      if (i) c.lineTo(px, py); else c.moveTo(px, py);
+    }
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+}
+function hatch(points, part, color, seed) {   // shading in the second marker, inside the shape
+  if (part <= 0) return;
+  c.save(); c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x + 5, y + 5) : c.moveTo(x + 5, y + 5)); c.closePath(); c.clip();
+  const n = 26, all = [];
+  for (let i = 0; i < n * clamp(part); i++) { const x = -190 + i * 15; all.push([x + noise(i, seed) * 4, 110], [x + 90 + noise(i, seed + 5) * 4, -110]); }
+  c.globalAlpha = .42; c.strokeStyle = color; c.lineWidth = 9; c.lineCap = 'round';
+  for (let i = 0; i < all.length; i += 2) { c.beginPath(); c.moveTo(...all[i]); c.lineTo(...all[i + 1]); c.stroke(); }
+  c.restore();
+}
+function fit(text, px, wide) { c.font = `700 ${px}px Kalam`; const w = c.measureText(text).width; return w > wide ? px * wide / w : px; }
+function write(text, x, y, px, part, color) {   // the marker uncovers the words from left to right, letter by letter up and down
+  if (part <= 0 || !text) return;
+  c.font = `700 ${px}px Kalam`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = color;
+  const w = c.measureText(text).width, x0 = x - w / 2, edge = x0 - px * .2 + (w + px * .4) * clamp(part);
+  c.save(); c.beginPath(); c.moveTo(x0 - px, y - px * 1.5); c.lineTo(edge + px * .18, y - px * 1.5); c.lineTo(edge - px * .18, y + px); c.lineTo(x0 - px, y + px); c.closePath(); c.clip();
+  c.fillText(text, x0 + noise(pose, 3) * .8, y + noise(pose, 4) * .8); c.restore();
+}
+// Where everything goes: a row in a wide frame, a column that swings left and right in an upright one.
+const n = Math.min(P.steps.length, P.doodles.length), titled = P.title.trim() !== '';
+const rows = titled ? (() => { c.font = '700 100px Kalam'; const words = P.title.trim().split(/\s+/); if (!TALL || words.length < 3) return [words.join(' ')];
+  let best = [words.join(' ')], least = Infinity;
+  for (let i = 1; i < words.length; i++) { const two = [words.slice(0, i).join(' '), words.slice(i).join(' ')], w = Math.max(...two.map((r) => c.measureText(r).width)); if (w < least) { least = w; best = two; } }
+  return best; }) : () => [];
+let title = [], big = 0;
+const top = titled ? (TALL ? 480 : 250) : (TALL ? 130 : 90);
+const spots = Array.from({ length: n }, (_, i) => TALL
+  ? { x: W * (n < 3 ? .5 : i % 2 ? .69 : .31), y: top + (H - top - 120) * (i + .5) / n - 40, s: Math.min(1.85, (H - top) / n / 226) }
+  : { x: W * (i + .5) / n * .94 + W * .03, y: top + (H - top) * .44, s: n > 3 ? 1.62 : 1.9 });
+const begin = titled ? .95 : .1, each = (LOOK.duration - begin - .7) / n;
+const arrows = spots.slice(1).map((b, i) => {
+  const a = spots[i];
+  if (!TALL) return curve([a.x + 112 * a.s, a.y + 58 * a.s], [(a.x + b.x) / 2, a.y + 72 * a.s], [b.x - 108 * b.s, b.y + 58 * b.s]);
+  const side = n < 3 ? 1 : Math.sign(b.x - a.x), y0 = a.y + 10 * a.s, y1 = b.y - 112 * b.s;
+  return n < 3 ? curve([a.x + 190, a.y + 60], [a.x + 260, (a.y + b.y) / 2], [b.x + 190, b.y - 60]) : curve([a.x + side * 128 * a.s, y0], [b.x - side * 10, y0 + 26], [b.x, y1]);
+});
+window.ready = fonts().then(() => { title = rows(); big = Math.min(...title.map((r) => fit(r, TALL ? 118 : 112, W * .88)), TALL ? 118 : 112); });
+const paper = document.createElement('canvas'); paper.width = W; paper.height = H;
+{ const p = paper.getContext('2d'); p.fillStyle = GROUND; p.fillRect(0, 0, W, H); p.strokeStyle = p.fillStyle = TONE;
+  if (P.board === 'white') for (let x = 60; x < W; x += 60) for (let y = 60; y < H; y += 60) p.fillRect(x - 2, y - 2, 4, 4);
+  else for (let i = 0; i < 2600; i++) { p.globalAlpha = hash(i, 9) * .5; p.lineWidth = 1 + hash(i, 5) * (P.board === 'chalk' ? 16 : 2); const x = hash(i, 1) * W, y = hash(i, 2) * H, a = hash(i, 3) * 6.3 * (P.board === 'chalk' ? .1 : 1), l = 20 + hash(i, 4) * 90; p.beginPath(); p.moveTo(x, y); p.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); p.stroke(); } }
+window.draw = (t) => {
+  pose = Math.floor(t * 8 + 1e-6) % 4;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(paper, 0, 0);
+  const base = TALL ? 190 : 165;
+  title.forEach((row, i) => write(row, W / 2, base + i * big * 1.16, big, (t - .08 - i * .34) / (title.length > 1 ? .36 : .62), INK));
+  if (title.length) { const w = c.measureText(title[title.length - 1]).width, y = base + (title.length - 1) * big * 1.16 + big * .34; stroke(curve([W / 2 - w * .5, y], [W / 2 - w * .1, y - 10], [W / 2 + w * .2, y + 6], [W / 2 + w * .5, y - 8]), ease((t - .72) / .24), 11, P.marker, 91); }
+  spots.forEach((spot, i) => {
+    const at = begin + i * each, k = (t - at) / (each * .62), art = DOODLES[P.doodles[i]];
+    if (i) { const a = arrows[i - 1], q = ease((t - at + each * .2) / (each * .26)); stroke(a, q, 9, P.marker, 60 + i);
+      if (q >= 1) { const [x, y] = a[a.length - 1], b = a[a.length - 7], d = Math.atan2(y - b[1], x - b[0]); stroke(line([x - Math.cos(d - .5) * 34, y - Math.sin(d - .5) * 34], [x, y], [x - Math.cos(d + .5) * 34, y - Math.sin(d + .5) * 34]), 1, 9, P.marker, 70 + i); } }
+    if (k <= 0) return;
+    c.save(); c.translate(spot.x, spot.y); c.scale(spot.s, spot.s);
+    const all = art.map(([p]) => length(p)), total = all.reduce((a, b) => a + b, 0);
+    art.forEach(([p, solid], j) => { if (solid) hatch(p, (k - .82) / .3, P.marker, i * 9 + j); });
+    let gone = 0; art.forEach(([p], j) => { stroke(p, (k * total - gone) / all[j], 5.4, INK, i * 20 + j); gone += all[j]; });
+    c.restore();
+    const px = fit(P.steps[i], TALL ? 62 : 60, TALL ? W * .5 : W / n * .9);
+    write(P.steps[i], spot.x, spot.y + 100 * spot.s + px * 1.1, px, (k - .7) / .5, INK);
+  });
+};
+})();
+</script></body></html>

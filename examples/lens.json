@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "fps": 24,
+ "frames": 120,
+ "layers": [
+  {
+   "id": "paper",
+   "kind": "backdrop",
+   "color": "#1F5561",
+   "tracks": {}
+  },
+  {
+   "id": "headline",
+   "kind": "title",
+   "text": "PRIME 85",
+   "size": 120,
+   "weight": "bold",
+   "align": "left",
+   "color": "#F3E6CC",
+   "tracks": {
+    "x": [
+     {"frame": 0, "value": 230},
+     {"frame": 44, "value": 84}
+    ],
+    "y": [
+     {"frame": 0, "value": 300}
+    ],
+    "opacity": [
+     {"frame": 4, "value": 0},
+     {"frame": 26, "value": 1}
+    ]
+   }
+  },
+  {
+   "id": "barrel",
+   "kind": "model",
+   "asset": "lens",
+   "style": "studio",
+   "color": "#F0643C",
+   "tracks": {
+    "y": [
+     {"frame": 0, "value": 376}
+    ],
+    "orbit": [
+     {"frame": 0, "value": -70},
+     {"frame": 120, "value": 65}
+    ],
+    "elevation": [
+     {"frame": 0, "value": 8},
+     {"frame": 120, "value": 24}
+    ],
+    "distance": [
+     {"frame": 0, "value": 6.6},
+     {"frame": 120, "value": 5.8}
+    ],
+    "x": [
+     {"frame": 0, "value": 930}
+    ]
+   }
+  },
+  {
+   "id": "tagline",
+   "kind": "title",
+   "text": "Sharp from edge to edge",
+   "size": 38,
+   "weight": "regular",
+   "align": "left",
+   "color": "#F3E6CC",
+   "tracks": {
+    "x": [
+     {"frame": 0, "value": 92}
+    ],
+    "y": [
+     {"frame": 0, "value": 420}
+    ],
+    "opacity": [
+     {"frame": 40, "value": 0},
+     {"frame": 58, "value": 1}
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "MotionForge: Debug Dawn preview",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "motionforge",
+      "args": [
+        "preview",
+        "examples/dawn.json",
+        "--frame",
+        "46"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

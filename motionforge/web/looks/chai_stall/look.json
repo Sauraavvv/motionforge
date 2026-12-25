@@ -1,0 +1,15 @@
+{
+ "title": "Chai stall at dusk",
+ "space": "3D",
+ "about": "A tiny street corner builds itself on a floating tile. The sun goes down, the bulbs come on one by one and hot chai is poured from high up.",
+ "duration": 6.5,
+ "endless": true,
+ "props": {
+  "title": {"type": "text", "default": "शाम की चाय", "min": 0, "max": 22, "about": "Large words above the stall"},
+  "subtitle": {"type": "text", "default": "open till late", "min": 0, "max": 34, "about": "Small line under them"},
+  "sign": {"type": "text", "default": "CHAI", "min": 1, "max": 9, "about": "On the board of the stall"},
+  "awning": {"type": "color", "default": "#E8483A", "about": "Stripes of the awning"},
+  "paint": {"type": "color", "default": "#1E8C88", "about": "Painted wood of the counter"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

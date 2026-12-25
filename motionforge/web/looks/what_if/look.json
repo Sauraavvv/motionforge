@@ -1,0 +1,14 @@
+{
+ "title": "What if you jumped into a hole through the Earth",
+ "space": "3D",
+ "about": "A cartoon explainer that answers one odd question. A boy jumps into a tunnel that starts in India and goes through the middle of the Earth. The layers, the speed and the 38 minutes are real, worked out for a tunnel without air and heat. Write your own words for each scene.",
+ "duration": 12,
+ "endless": true,
+ "props": {
+  "lines": {"type": "lines", "default": ["Dharti ke aar-paar surang ho toh?", "Kood gaye!", "Speed badhti hi jayegi", "Beech mein 35,700 km/h!", "38 minute mein doosri taraf", "Phir wapas... aur phir wapas!"], "min": 6, "max": 6, "length": 40, "about": "At the hole, in the tunnel, inside the Earth, at the center, on the other side in the Pacific, and going back and forth"},
+  "layers": {"type": "lines", "default": ["Crust", "Mantle", "Outer core", "Inner core"], "min": 4, "max": 4, "length": 16, "about": "Names of the layers from outside to inside"},
+  "note": {"type": "text", "default": "agar surang mein hawa aur garmi na ho", "min": 0, "max": 48, "about": "Small line that says what is assumed"},
+  "shirt": {"type": "color", "default": "#FF4438", "about": "Shirt of the boy"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

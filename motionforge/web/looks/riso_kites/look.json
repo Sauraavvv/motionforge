@@ -1,0 +1,14 @@
+{
+ "title": "Kite day in three inks",
+ "space": "2D",
+ "about": "A risograph print that moves. Yellow, pink and blue land on the paper one after another, a little out of place. Over the rooftops two kites fight until one string is cut.",
+ "duration": 7,
+ "endless": true,
+ "props": {
+  "lines": {"type": "lines", "default": ["patang wala din", "काई पो छे!"], "min": 1, "max": 2, "length": 18, "about": "First words, then the cry when the string is cut"},
+  "yellow": {"type": "color", "default": "#FFD400", "about": "First ink"},
+  "pink": {"type": "color", "default": "#FF4F7B", "about": "Second ink"},
+  "blue": {"type": "color", "default": "#1F4FD8", "about": "Third ink, the darkest"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

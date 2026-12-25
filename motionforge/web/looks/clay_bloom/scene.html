@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/base.css"><script src="/base.js"></script>
+<style>
+@font-face{font-family:'Baloo';font-weight:800;src:url(/fonts/Baloo2.ttf)}
+#c{position:absolute;inset:0;width:100vw;height:100vh}
+.line{position:absolute;left:0;right:0;top:215px;text-align:center;font:800 148px/1 'Baloo';color:#fffaf0;letter-spacing:-.01em}
+.wide .line{top:400px;left:90px;right:auto;width:800px;font-size:140px}
+.line span{display:inline-block;white-space:pre;text-shadow:0 3px 0 rgba(120,60,10,.25),0 14px 26px rgba(120,60,10,.28)}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+</head><body><canvas id="c"></canvas><div class="line" id="one"></div><div class="line" id="two"></div>
+<script type="module">
+import { THREE, TALL, film, clamp, mix, span, soft, glide, land, spring, dice, drift, twos, clay, matte, mesh, group, pill, ball, rod, turned, pipe, crowd, touched } from '/craft/film.js';
+await fonts();
+const P = LOOK.props, one = document.getElementById('one'), two = document.getElementById('two');
+const letters = (el, s) => { el.textContent = ''; return [...new Intl.Segmenter('hi').segment(s)].map((c) => { const b = document.createElement('span'); b.textContent = c.segment; el.append(b); return b; }); };
+const first = letters(one, P.lines[0]), second = letters(two, P.lines[1] ?? '');
+const f = film({ fov: LOOK.fov(32, .66), passes: 40, shutter: 0, lens: .16, focus: 13.2, glow: .12, glowFrom: 1.3, reach: 5.6, vignette: .30, saturation: 1.08, exposure: .98,
+  light: { from: [-5, 8, 6], power: 2.25, color: '#fff0d8', size: .20, sky: '#dfeaff', skyLow: '#ffe2b0', skyPower: .72, ground: P.back, bounce: .30 } }), { scene } = f;
+f.mirror([[[-6, 8, 5], 10, 7, '#fff', 3]], '#c9c2b4', '#8a6a3a', .5);
+const boil = { value: 0 }, S = { boil }, C = (c, o) => clay(c, S, o), world = group([0, -2.65, 0], scene);
+
+/* A paper sweep behind the set */
+const curve = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI / 2; curve.push([-5 - Math.sin(a) * 4, 4 - Math.cos(a) * 4]); }
+const sweep = [[14, 0], [-5, 0], ...curve.slice(1), [-9, 22]], S1 = new THREE.BufferGeometry(), pos = [], idx = []; sweep.forEach(([z, y], i) => { pos.push(-22, y, z, 22, y, z); if (i) { const a = i * 2; idx.push(a - 2, a - 1, a, a, a - 1, a + 1); } }); S1.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); S1.setIndex(idx); S1.computeVertexNormals();
+mesh(S1, touched(matte(P.back, { side: THREE.DoubleSide, roughness: .95 }), 'diffuseColor.rgb*=.97+.06*speckle(at*vec3(9.,9.,9.));'), [0, 0, 0], world).castShadow = false;
+
+/* The pot, with a sleepy face */
+const pot = group([0, 0, 0], world), tone = C(P.pot), rim = C(new THREE.Color(P.pot).offsetHSL(0, 0, .07)), soil = C('#5b3524'), black = C('#2b1a18', { roughness: .35 }), pink = C('#ff9d8a');
+mesh(turned([[0, 0], [.72, 0], [.80, .05], [1.02, 1.05], [1.04, 1.18], [0, 1.18]], 56), tone, [0, 0, 0], pot); mesh(new THREE.TorusGeometry(1.05, .16, 18, 56), rim, [0, 1.24, 0], pot).rotation.x = Math.PI / 2;
+const earth = mesh(ball(.98, 40), soil, [0, 1.18, 0], pot); earth.scale.y = .20; const crumbs = crowd(new THREE.DodecahedronGeometry(.07, 0), soil, 60, pot), cd = dice(5); crumbs.place((i, n) => { const a = i * 2.4, r = Math.sqrt(i / 60) * .86; n.position.set(Math.cos(a) * r, 1.33 - r * r * .10, Math.sin(a) * r); n.rotation.set(cd() * 6, cd() * 6, 0); n.scale.setScalar(.6 + cd()); });
+const eyes = [-1, 1].map((s) => mesh(ball(.085, 20), black, [s * .30, .72, .90], pot)), cheeks = [-1, 1].map((s) => { const c = mesh(ball(.11, 18), pink, [s * .54, .56, .80], pot); c.scale.set(1, .7, .4); c.rotation.y = s * .5; return c; });
+const smile = mesh(pipe([[-.13, .60, .94], [-.07, .53, .965], [.07, .53, .965], [.13, .60, .94]], .027, 24), black, [0, 0, 0], pot);
+
+/* Seed, stalk, leaves and flower */
+const seed = mesh(ball(.13, 20), C('#f3e2b8'), [0, 0, 0], world); seed.scale.set(.8, 1.15, .8);
+const green = C('#5fae48'), fresh = C('#8cce5a'); let stalk = mesh(new THREE.BufferGeometry(), green, [0, 0, 0], world);
+const leafShape = (() => { const g = new THREE.SphereGeometry(1, 28, 18), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = (x + 1) / 2; p.setXYZ(i, k * 1.05, y * .10 + k * k * .24 - Math.abs(z) * -.12, z * .36 * Math.sin(Math.PI * Math.min(1, k * .92 + .08)) ** .7); } g.computeVertexNormals(); return g; })();
+const blades = [[.30, 1, .95], [.52, -1, .82], [.70, 1, .55]].map(([k, side, size]) => { const g = group([0, 0, 0], world); mesh(leafShape, fresh, [0, 0, 0], g); return { g, k, side, size }; });
+const flower = group([0, 0, 0], world), petal = (() => { const g = new THREE.SphereGeometry(1, 26, 18), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = (y + 1) / 2; p.setXYZ(i, x * .36 * (.35 + .9 * Math.sin(Math.PI * Math.min(1, k * .78 + .05))), k * 1.12, z * .13 + k * k * .18); } g.computeVertexNormals(); return g; })();
+const rose = C(P.petals), blush = C(new THREE.Color(P.petals).offsetHSL(.02, 0, .10)), ring = (n, stuff, size, z, tilt) => Array.from({ length: n }, (_, i) => { const a = group([0, 0, z], flower); a.rotation.z = (i + (tilt ? .5 : 0)) / n * Math.PI * 2; const m = mesh(petal, stuff, [0, .26, 0], a); return { m, i, size, back: tilt }; });
+const petals = [...ring(9, blush, 1.02, -.14, 1), ...ring(9, rose, .88, 0, 0)];
+const heart = mesh(ball(.50, 40), C('#ffce3f'), [0, 0, .10], flower); heart.scale.z = .55; const dots = crowd(ball(.045, 10), C('#e79a22'), 26, flower); dots.place((i, n) => { const a = i / 26 * 6.283; n.position.set(Math.cos(a) * .44, Math.sin(a) * .44, .22); });
+const look = group([0, 0, .36], flower), eye2 = [-1, 1].map((s) => mesh(ball(.062, 18), black, [s * .15, .07, 0], look)); mesh(pipe([[-.12, -.05, .01], [-.06, -.13, .025], [.06, -.13, .025], [.12, -.05, .01]], .022, 20), black, [0, 0, 0], look); for (const s of [-1, 1]) mesh(ball(.062, 14), pink, [s * .27, -.05, -.04], look).scale.z = .4;
+const bud = mesh(turned([[0, -.3], [.18, -.22], [.27, 0], [.2, .26], [0, .46]], 30), rose, [0, 0, 0], world);
+
+/* Watering can */
+const can = group([0, 0, 0], world), sky = C('#5aa9e6'), pale = C('#8cc7f2'); mesh(turned([[0, 0], [.60, 0], [.66, .06], [.58, .92], [.50, 1.0], [.44, 1.0], [.42, .92], [0, .9]], 44), sky, [0, 0, 0], can); mesh(pipe([[-.5, .30, 0], [-.92, .52, 0], [-1.28, 1.05, 0]], .10, 24), sky, [0, 0, 0], can); const nose = mesh(turned([[0, .16], [.27, .16], [.27, .10], [.10, -.08], [0, -.08]], 28), pale, [-1.33, 1.12, 0], can); nose.rotation.z = .72; mesh(new THREE.TorusGeometry(.42, .065, 12, 36, Math.PI * 1.15), pale, [.52, .55, 0], can).rotation.z = -1.75;
+const drops = crowd(turned([[0, -.075], [.05, -.045], [.055, 0], [.03, .06], [0, .12]], 14), C('#6cc3ff', { roughness: .2 }), 42, world);
+/* The bee */
+const bee = group([0, 0, 0], world), yellow = C('#ffd23f'); mesh(ball(.2, 26), yellow, [0, 0, 0], bee).scale.set(1.3, 1, 1); for (const x of [-.09, .1]) { const s = mesh(new THREE.TorusGeometry(.19, .035, 10, 30), black, [x, 0, 0], bee); s.rotation.y = Math.PI / 2; } mesh(ball(.032, 10), black, [-.21, .06, .11], bee); mesh(ball(.032, 10), black, [-.21, .06, -.11], bee); const wings = [-1, 1].map((s) => { const w = group([.02, .17, s * .05], bee); mesh(ball(.16, 18), C('#eaf6ff'), [0, .14, 0], w).scale.set(.7, 1, .18); return w; });
+/* Small clay things that jump out when it opens */
+const party = dice(13), bits = Array.from({ length: 30 }, (_, i) => ({ a: i * 2.4, v: 1.5 + party() * 1.9, up: 2.3 + party() * 2.6, s: .05 + party() * .07, c: ['#ff5d73', '#5aa9e6', '#8cce5a', '#fffaf0', '#ff9f43'][i % 5], r: party() * 6 })), spray = crowd(ball(1, 14), C('#fff'), 30, world); spray.paint((i) => bits[i].c);
+
+const BLOOM = 4.35;
+function move(time) {
+  const t = twos(time), n = Math.round(t * 12), jig = (k, a) => (dice(n * 31 + k)() - .5) * a; boil.value = n;
+  /* The pot hops in, watches the seed, and drinks. */
+  const hop = clamp(t / .5), y0 = (1 - land(hop, 2)) * 4.2, sq = t > .33 ? Math.exp(-6 * (t - .33)) * Math.sin((t - .33) * 24) * .16 : 0, gulp = t > 1.12 ? Math.exp(-7 * (t - 1.12)) * Math.sin((t - 1.12) * 22) * .10 : 0, push = Math.exp(-((t - 3.35) ** 2) / .02) * .10 - Math.exp(-((t - 3.7) ** 2) / .03) * .08, q = 1 - sq - gulp - push;
+  pot.position.y = Math.max(0, y0); pot.scale.set(2 - q, q, 2 - q); pot.rotation.z = jig(1, .008) + Math.sin(t * 2.2) * .012;
+  const joy = glide(t, 3.2, 3.4), blink = [1.5, 2.7, 5.6].some((b) => Math.abs(t - b) < .07); eyes.forEach((e, i) => { e.scale.set(1, blink ? .15 : 1 + joy * .12, 1); e.position.y = .72 + glide(t, .6, .8) * .05; }); smile.scale.set(1 + joy * .5, 1 + joy * .5, 1); smile.position.y = -joy * .27; smile.position.z = joy * -.46 * .02;
+  const fall = clamp((t - .62) / .46); seed.visible = t > .6 && t < 1.17; seed.position.set(Math.sin(fall * 5) * .10, mix(6.2, 1.35, fall * fall), 0); seed.rotation.z = fall * 4;
+  /* Water */
+  const come = spring(t - 1.35, 9, 5) * (1 - rush3(span(t, 2.95, 3.35))), tip = glide(t, 1.65, 1.95) - glide(t, 2.7, 2.95); can.visible = t > 1.34 && t < 3.36; can.position.set(mix(6, 1.62, come), 3.25 + Math.sin(t * 5) * .03, .15); can.rotation.z = tip * .62 + jig(3, .015);
+  drops.place((i, o) => { const life = (t * 2.1 + i * .618) % 1, born = t - life / 2.1; o.visible = true; if (born < 1.9 || born > 2.78) { o.scale.setScalar(1e-4); return; } const s = (i * 7 % 11) / 11 - .5, z = (i * 5 % 13) / 13 - .5; o.position.set(mix(.16 + s * .42, s * 1.25 - .12, life), mix(3.66, 1.38, life * life * .75 + life * .25), .15 + z * mix(.35, .8, life)); o.scale.setScalar(.9 + (i % 3) * .16); });
+  earth.material.color.set('#7a4a30').lerp(new THREE.Color('#4a2a1c'), glide(t, 2, 2.7));
+  /* The stalk grows in one stretch and springs. */
+  const grow = clamp(spring(t - 3.3, 7.5, 4.6), 0, 1.2) * .999, high = .02 + grow * 2.55, sway = Math.sin(t * 1.9) * .10 * grow, bend = (Math.exp(-3 * Math.max(0, t - 3.4)) * Math.sin((t - 3.4) * 10) * .3) * (t > 3.4) + sway;
+  stalk.visible = t > 3.29; const line = [0, .25, .5, .75, 1].map((k) => [bend * k * k + Math.sin(k * 3.1) * .10 * grow, 1.22 + high * k, 0]); stalk.geometry.dispose(); stalk.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line.map((p) => new THREE.Vector3(...p))), 30, .088, 12);
+  const along = (k) => { const i = Math.min(3, Math.floor(k * 4)), u = k * 4 - i; return [mix(line[i][0], line[i + 1][0], u), mix(line[i][1], line[i + 1][1], u), 0]; }, tipAt = line[4];
+  blades.forEach(({ g, k, side, size }, i) => { const s = spring(t - 3.62 - i * .12, 12, 5.5); g.visible = s > 0; g.position.set(...along(k)); g.scale.setScalar(Math.max(.001, s * size)); g.rotation.set(0, side > 0 ? -.35 : Math.PI + .35, .30 + Math.sin(t * 2.3 + i) * .05 + jig(9 + i, .02)); });
+  const open = t < BLOOM ? 0 : spring(t - BLOOM, 11, 4.8), squeeze = glide(t, 4.05, 4.3) * (t < BLOOM ? 1 : 0); bud.visible = t > 3.32 && t < BLOOM; bud.position.set(tipAt[0], tipAt[1] + .16, 0); bud.scale.set(clamp((t - 3.3) * 2) * (1 + squeeze * .38 + jig(4, .04) * squeeze), clamp((t - 3.3) * 2) * (1 - squeeze * .16), clamp((t - 3.3) * 2) * (1 + squeeze * .38)); bud.rotation.z = -bend * .5;
+  flower.visible = open > 0; flower.position.set(tipAt[0], tipAt[1] + .30, .14); flower.scale.setScalar(Math.max(.001, mix(.55, 1.12, Math.min(1.2, open))));
+  petals.forEach(({ m, i, size, back }) => { const o = clamp(spring(t - BLOOM - i * .012 - back * .05, 11, 4.6), 0, 1.25); m.scale.setScalar(size * (.5 + .5 * o)); m.rotation.x = mix(1.35, back ? -.05 : .18, o) + Math.sin(t * 2.6 + i * 1.4) * .035 + jig(20 + i + back * 9, .03); });
+  /* Its eyes follow the bee, which circles and at last comes close. */
+  const bt = t - 4.75, r = mix(3.1, 1.62, glide(bt, 0, 1.5)), ang = -1.1 + bt * 2.5, bx = Math.cos(ang) * r, by = tipAt[1] + .45 + Math.sin(ang * 2) * .42 + .45; bee.visible = bt > 0; bee.position.set(tipAt[0] * .3 + bx, by, Math.sin(ang) * .8 + .9); bee.rotation.set(0, Math.sin(ang) > 0 ? 0 : Math.PI, Math.sin(t * 6) * .12); wings.forEach((w, i) => { w.rotation.x = (n % 2 ? .95 : .25) * (i ? 1 : -1); });
+  const gx = bt > 0 ? clamp(bx / 2, -1, 1) : Math.sin(t * 2) * .3; look.position.set(gx * .10, (bt > 0 ? clamp((by - tipAt[1] - .3) / 1.4, -1, 1) : 0) * .06, .36 - Math.abs(gx) * .02); flower.rotation.set(-.12, gx * .22, -bend * .4 + Math.sin(t * 1.9) * .05); eye2.forEach((e) => e.scale.y = Math.abs((t - BLOOM - .55) % 1.7) < .09 && t > BLOOM + .3 ? .15 : 1);
+  const pt = t - BLOOM; spray.place((i, o) => { const b = bits[i]; if (pt <= 0) { o.scale.setScalar(1e-4); return; } let y = tipAt[1] + .3 + b.up * pt - 5.6 * pt * pt; const floor = b.s * .8; o.position.set(Math.cos(b.a) * b.v * Math.min(pt, 1.05), Math.max(floor, y), Math.sin(b.a) * b.v * .8 * Math.min(pt, 1.05) + .3); o.scale.set(b.s, b.s * (y < floor ? .8 : 1), b.s); });
+  f.look([Math.sin(t * .35) * .5, 1.9, TALL ? 14.3 : 13.4], TALL ? [0, .72, 0] : [-2.4, .22, 0]);
+}
+const rush3 = (x) => x * x * x;
+function write(list, t, from, till) { const s = twos(t); list.forEach((el, i) => { const a = s - from - i * .045, k = a <= 0 ? 0 : spring(a, 16, 8), gone = clamp((s - till) / .2), r = dice(Math.round(s * 12) * 7 + i)() - .5; el.style.opacity = a > 0 && gone < 1 ? 1 : 0; el.style.transform = `translateY(${(1 - k) * 70 - gone * 60}px) rotate(${(1 - k) * -14 + r * 1.6}deg) scale(${Math.max(.01, k) * (1 - gone * .6)})`; }); }
+window.draw = (t) => { f.shoot(t, move); write(first, t, .75, P.lines[1] ? 4.15 : 99); write(second, t, 4.45, 99); };
+</script></body></html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/base.css"><script src="/base.js"></script>
+<style>
+@font-face{font-family:'Inter';font-weight:500;src:url(/fonts/inter-500-normal.woff2) format('woff2');unicode-range:U+0000-08FF,U+0980-20B8,U+20BA-2FFF}
+@font-face{font-family:'Inter';font-weight:700;src:url(/fonts/inter-700-normal.woff2) format('woff2');unicode-range:U+0000-08FF,U+0980-20B8,U+20BA-2FFF}
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Inter';color:#12131a}
+.blob{position:absolute;border-radius:50%;filter:blur(110px)}
+#title{position:absolute;left:90px;right:90px;top:230px;font-weight:700;font-size:104px;line-height:1.08;letter-spacing:-.035em;text-align:center;text-wrap:balance}
+.wide #title{left:130px;right:auto;width:760px;top:50%;text-align:left}
+#title span{display:inline-block;white-space:pre}
+.card{position:absolute;left:90px;width:900px;height:196px;border-radius:50px;display:flex;align-items:center;gap:36px;padding:0 44px;background:rgba(255,255,255,.52);border:2px solid rgba(255,255,255,.75);box-shadow:0 30px 70px rgba(30,20,90,.18);backdrop-filter:blur(34px) saturate(1.5)}
+.wide .card{left:1010px;width:780px;height:166px;border-radius:42px;gap:30px;padding:0 36px}
+.icon{flex:none;width:112px;height:112px;border-radius:32px;display:grid;place-items:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+.wide .icon{width:96px;height:96px;border-radius:28px}
+.icon svg{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.words{min-width:0;flex:1}.words b{display:block;font-weight:700;font-size:46px;letter-spacing:-.02em;white-space:nowrap}.words i{display:block;font-style:normal;font-weight:500;font-size:34px;opacity:.62;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wide .words b{font-size:39px}.wide .words i{font-size:29px;margin-top:5px}
+.dark #root{color:#fff}.dark .card{background:rgba(28,28,44,.5);border-color:rgba(255,255,255,.16);box-shadow:0 30px 70px rgba(0,0,0,.45)}
+</style></head><body><div id="root"><div id="title"></div></div>
+<script>
+(() => {
+const P = LOOK.props, root = document.getElementById('root'), TALL = LOOK.tall, W = LOOK.width, H = LOOK.height;
+if (P.dark) document.documentElement.classList.add('dark');
+const clamp = (x) => Math.min(1, Math.max(0, x)), out = (x, n = 3) => 1 - (1 - clamp(x)) ** n;
+const spring = (t, w = 11, z = .62) => t <= 0 ? 0 : 1 - Math.exp(-z * w * t) * (Math.cos(w * Math.sqrt(1 - z * z) * t) + z / Math.sqrt(1 - z * z) * Math.sin(w * Math.sqrt(1 - z * z) * t));
+const [r, g, b] = [1, 3, 5].map((i) => parseInt(P.color.slice(i, i + 2), 16) / 255), most = Math.max(r, g, b), low = Math.min(r, g, b), d = most - low;
+const hue = d ? 60 * (most === r ? ((g - b) / d + 6) % 6 : most === g ? (b - r) / d + 2 : (r - g) / d + 4) : 250;
+const tone = (turn, s, l, a = 1) => `hsl(${(hue + turn + 360) % 360} ${d ? s : 0}% ${l}% / ${a})`;
+root.style.background = P.dark ? tone(10, 40, 9) : tone(0, 70, 92);
+const blobs = [[0, .2, .16, 900], [48, .85, .3, 820], [-46, .15, .82, 860], [84, .8, .9, 700]].map(([turn, x, y, size]) => {
+  const el = document.createElement('div'); el.className = 'blob'; el.style.cssText = `width:${size}px;height:${size}px;background:${tone(turn, 92, P.dark ? 42 : 72)}`; root.prepend(el); return { el, x: x * W - size / 2, y: y * H - size / 2, turn };
+});
+const ICONS = { bag: 'M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2', money: 'M7 5h10M7 9.5h10M9 5c6 0 6 9 0 9H7l7 6', person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.6-4 3.6-6 7.500-6s6.900 2 7.500 6', trophy: 'M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 15v4M8 20h8',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', chat: 'M4 5h16v11H11l-5 4v-4H4z', heart: 'M12 20C4 14 3 10 4.500 7.500 6.500 4.500 10.500 5 12 8.500 13.500 5 17.500 4.500 19.500 7.500 21 10 20 14 12 20z', star: 'M12 3.500l2.600 5.600 6 .7-4.500 4.100 1.300 6L12 16.900 6.600 19.900l1.300-6L3.400 9.800l6-.7z',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2', chart: 'M4 20h16M7 16v-4M12 16V6M17 16V9', check: 'M5 12.500l4.500 4.500L19 7.500', play: 'M8 5l11 7-11 7z' };
+const n = Math.min(P.cards.length, 5), step = TALL ? 224 : 190, titled = P.title.trim() !== '';
+const cards = P.cards.slice(0, n).map((head, i) => {
+  const el = document.createElement('div'); el.className = 'card'; el.style.zIndex = i + 1;
+  const icon = document.createElement('div'); icon.className = 'icon'; const turn = [0, 130, -50, 60, -110][i];
+  icon.style.background = `linear-gradient(145deg, ${tone(turn, 90, 66)}, ${tone(turn + 24, 85, 50)})`;
+  icon.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICONS[P.icons[i % P.icons.length]]}"/></svg>`;
+  const words = document.createElement('div'), top = document.createElement('b'), low = document.createElement('i'); words.className = 'words';
+  top.textContent = head; low.textContent = P.notes[i] || ''; words.append(top, low); el.append(icon, words); root.append(el); return { el, icon };
+});
+const title = document.getElementById('title');
+const bits = P.title.trim().split(/\s+/).flatMap((word, i) => { const s = document.createElement('span'); s.textContent = word; if (i) title.append(' '); title.append(s); return [s]; });
+let shift = 0;
+window.ready = fonts().then(() => { if (!TALL) title.style.top = `${(H - title.offsetHeight) / 2}px`; for (const { el } of cards) { const head = el.querySelector('b'), room = el.querySelector('.words').clientWidth; if (head.scrollWidth > room) head.style.fontSize = parseFloat(getComputedStyle(head).fontSize) * room / head.scrollWidth + 'px'; } shift = TALL && titled ? title.offsetTop + title.offsetHeight + 110 : 0; });
+const START = titled ? .55 : .15;
+window.draw = (t) => {
+  blobs.forEach(({ el, x, y, turn }, i) => { el.style.transform = `translate(${x + Math.sin(t * .5 + i * 2) * 90}px,${y + Math.cos(t * .42 + i * 1.7) * 90}px) scale(${1 + .08 * Math.sin(t * .6 + i)})`; });
+  bits.forEach((s, i) => { const k = out((t - .05 - i * .07) / .5); s.style.opacity = k; s.style.transform = `translateY(${(1 - k) * 46}px)`; s.style.filter = k < 1 ? `blur(${(1 - k) * 12}px)` : 'none'; });
+  const gap = Math.min(.75, (LOOK.duration - START - 1.3) / n), high = TALL ? 196 : 166;
+  const block = (n - 1) * step + high, top = TALL ? (titled ? shift : (H - block) / 2) : (H - block) / 2;
+  cards.forEach(({ el, icon }, i) => {
+    const at = START + i * gap, k = spring(t - at), later = cards.slice(i + 1).reduce((sum, _, j) => sum + spring(t - (START + (i + 1 + j) * gap)), 0);
+    const last = i === n - 1 ? spring(t - at - .45, 14, .4) : 0, glow = i === n - 1 ? clamp((t - at - .4) / .3) : 0;
+    el.style.opacity = clamp((t - at) / .16);
+    el.style.transform = `translateY(${top + later * step - (1 - k) * 210}px) scale(${(.82 + .18 * k) * (1 + .035 * Math.sin(Math.PI * clamp(last)) + .02 * glow)})`;
+    el.style.outline = glow ? `${6 * glow}px solid ${tone([0, 130, -50, 60, -110][i], 90, 66, .75 * glow)}` : 'none';
+    icon.style.transform = `scale(${.4 + .6 * spring(t - at - .1, 15, .45)}) rotate(${(1 - spring(t - at - .1, 13, .5)) * -40}deg)`;
+  });
+};
+})();
+</script></body></html>

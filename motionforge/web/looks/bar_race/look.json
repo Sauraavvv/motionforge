@@ -1,0 +1,18 @@
+{
+ "title": "Race of the bars",
+ "space": "3D",
+ "about": "A chart that is a race. Glossy bars grow and overtake each other while the years run, a small figure rides on every tip, and the winner gets a crown.",
+ "duration": 7,
+ "endless": true,
+ "props": {
+  "title": {"type": "text", "default": "Which chai sells most?", "min": 0, "max": 34, "about": "Heading"},
+  "names": {"type": "lines", "default": ["Masala", "Adrak", "Elaichi", "Lemon", "Kulhad", "Green"], "min": 3, "max": 7, "length": 14, "about": "One name for each bar"},
+  "first": {"type": "numbers", "default": [120, 95, 60, 30, 12, 22], "min": 3, "max": 7, "low": 0, "about": "Values at the start, in the order of the names"},
+  "middle": {"type": "numbers", "default": [150, 180, 120, 60, 95, 40], "min": 3, "max": 7, "low": 0, "about": "Values halfway"},
+  "last": {"type": "numbers", "default": [230, 205, 150, 72, 290, 64], "min": 3, "max": 7, "low": 0, "about": "Values at the end"},
+  "times": {"type": "lines", "default": ["2022", "2024", "2026"], "min": 3, "max": 3, "length": 10, "about": "Names of the three moments. Plain numbers are counted through"},
+  "note": {"type": "text", "default": "cups a day, sample figures", "min": 0, "max": 40, "about": "Unit or source, in small letters"},
+  "rider": {"type": "choice", "default": "cup", "options": ["cup", "ball", "star"], "about": "What rides on the bars"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

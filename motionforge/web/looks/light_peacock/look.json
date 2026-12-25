@@ -1,0 +1,13 @@
+{
+ "title": "Peacock of light",
+ "space": "3D",
+ "about": "Tens of thousands of glowing threads on black. A peacock wakes, opens its fan feather by feather, and waves of light run through the eyes of the tail.",
+ "duration": 7,
+ "endless": true,
+ "props": {
+  "title": {"type": "text", "default": "", "min": 0, "max": 20, "about": "Optional words under the bird"},
+  "feathers": {"type": "number", "default": 74, "min": 30, "max": 110, "whole": true, "about": "How many feathers the fan has"},
+  "warmth": {"type": "number", "default": 0, "min": -1, "max": 1, "about": "Below 0 cooler and bluer, above 0 warmer and more golden"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

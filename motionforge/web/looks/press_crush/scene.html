@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/base.css"><script src="/base.js"></script>
+<style>
+@font-face{font-family:'Archivo Black';font-weight:400;src:url(/fonts/archivo-black-400-normal.woff2) format('woff2')}
+#c{position:absolute;inset:0;width:100vw;height:100vh}
+#t,#n{position:absolute;left:50px;right:50px;text-align:center;font:400 84px/1 'Archivo Black';color:#fff;letter-spacing:-.02em;text-transform:uppercase}
+#t{top:235px;text-shadow:0 5px 18px rgba(0,0,0,.5)}
+#n span{display:inline-block;background:var(--p);color:#17130a;padding:20px 38px 18px;font-size:92px;white-space:nowrap}
+#n{bottom:365px}
+#g{position:absolute;right:70px;top:380px;width:250px;text-align:right;font:400 104px/1 'Archivo Black';color:#fff;letter-spacing:-.04em;text-shadow:0 5px 18px rgba(0,0,0,.5)}
+#g small{display:block;font-size:34px;letter-spacing:.06em;color:var(--p);margin-top:6px}
+.wide #t{left:80px;right:auto;width:620px;text-align:left;top:150px;line-height:1.05}.wide #n{left:80px;right:auto;bottom:140px;text-align:left}.wide #g{right:110px;top:130px}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+</head><body><canvas id="c"></canvas><div id="t"></div><div id="g"><span></span><small>TONNES</small></div><div id="n"><span></span></div>
+<script type="module">
+import { THREE, TALL, film, clamp, mix, span, soft, glide, land, spring, dice, matte, shiny, metal, mesh, group, pill, ball, rod, turned, pipe, crowd, touched, paper } from '/craft/film.js';
+import { world } from '/craft/physics.js';
+await fonts();
+const P = LOOK.props, E = P.each, N = P.things.length, $ = (s) => document.querySelector(s), TAU = Math.PI * 2; document.documentElement.style.setProperty('--p', P.press); $('#t').textContent = P.title;
+const f = film({ fov: LOOK.fov(29, .74), passes: 30, shutter: .5, lens: .035, focus: 10.6, glow: .16, glowFrom: 1.5, reach: 5.4, vignette: .34, saturation: 1.1, contrast: 1.05, exposure: 1.02,
+  light: { from: [-5, 8, 6], power: 3.0, color: '#ffedd2', size: .12, sky: '#b9cdf5', skyLow: '#ffdcb8', skyPower: .42, ground: '#5d5a66', bounce: .20, at: [0, 1.2, 0] } }), { scene } = f;
+f.mirror([[[-6, 6, 5], 7, 7, '#fff', 7], [[7, 4, 3], 2.5, 9, '#ffd9ac', 5], [[0, 8, -4], 10, 2, '#cfe0ff', 4]], '#6f7a90', '#25262e', .95);
+
+/* The machine */
+const steel = metal('#e2e6ee', { roughness: .34, metalness: .72 }), dark = metal('#7d8494', { roughness: .42, metalness: .7 }), paintM = shiny(P.press, { roughness: .42 }), black = matte('#1b1c22'), rig = group([0, 0, 0], scene);
+const brick = touched(matte('#39465c'), 'float a=floor(at.y*1.6); vec2 q=fract(vec2(at.x*.8+a*.5,at.y*1.6)); float m=smoothstep(.0,.04,q.x)*smoothstep(1.,.96,q.x)*smoothstep(.0,.07,q.y)*smoothstep(1.,.93,q.y); diffuseColor.rgb*=mix(.62,.86+.3*speckle(vec3(floor(at.x*.8+a*.5),a,1.)*9.),m); bump=(vec3(speckle(at*14.),speckle(at*14.+7.),0.)-.5)*.25;');
+mesh(new THREE.PlaneGeometry(60, 40), brick, [0, 8, -5.2], scene).castShadow = false; mesh(new THREE.PlaneGeometry(60, 26), touched(matte('#4a4d58'), 'diffuseColor.rgb*=.8+.4*speckle(at*3.); bump=(vec3(speckle(at*9.),speckle(at*9.+4.),0.)-.5)*.2;'), [0, -1.35, 0], scene).rotation.x = -Math.PI / 2;
+const stripe = paper(512, 64, (x, w, h) => { x.fillStyle = P.press; x.fillRect(0, 0, w, h); x.fillStyle = '#17171c'; for (let i = -1; i < 9; i++) { x.beginPath(); x.moveTo(i * 64, h); x.lineTo(i * 64 + 32, h); x.lineTo(i * 64 + 64, 0); x.lineTo(i * 64 + 32, 0); x.fill(); } });
+mesh(pill(5.2, 1.0, 3.2, .10), paintM, [0, -.82, 0], rig); mesh(new THREE.PlaneGeometry(5.0, .42), new THREE.MeshStandardMaterial({ map: stripe, roughness: .6 }), [0, -.82, 1.602], rig); mesh(rod(1.62, 1.68, .32, 72), steel, [0, -.17, 0], rig); mesh(rod(1.48, 1.48, .02, 72), metal('#c9cfda', { roughness: .40, metalness: .65 }), [0, 0, 0], rig);
+for (const s of [-1, 1]) { mesh(rod(.17, .17, 9, 32), steel, [s * 2.2, 4, -.55], rig); mesh(rod(.27, .27, .5, 32), dark, [s * 2.2, -.12, -.55], rig); }
+const ram = group([0, 0, 0], rig); mesh(rod(1.34, 1.34, .46, 72), steel, [0, .23, 0], ram); mesh(rod(1.38, 1.38, .10, 72), dark, [0, .42, 0], ram); mesh(rod(.52, .52, 6, 48), metal('#f2f4f8', { roughness: .16, metalness: .8 }), [0, 3.4, 0], ram); mesh(pill(5.0, .5, 1.1, .1), paintM, [0, .82, -.35], ram); mesh(rod(.86, .92, .42, 48), dark, [0, .66, 0], ram); mesh(pill(5.6, 1.6, 2.4, .14), paintM, [0, 7.0, -.2], rig);
+
+/* What is crushed. h is how tall it is. bend shapes it while the press comes down to y. When it gives way at the height snap, its pieces are
+   handed to physics. Each thing is built as a whole and as pieces that fit together. */
+const CUT = {};
+const shell = (points, parts, rows, seed, thick) => { /* pieces of a turned shell, like shards of a pot */
+  const d = dice(seed), curve = new THREE.CatmullRomCurve3(points.map(([r, y]) => new THREE.Vector3(r, y, 0))), out = [];
+  for (let j = 0; j < rows; j++) { const m = Math.max(4, Math.round(parts * (.5 + curve.getPoint((j + .5) / rows).x * .6))), off = d(); for (let i = 0; i < m; i++) { const a0 = (i + off) / m * TAU, a1 = (i + 1 + off) / m * TAU, g = new THREE.BufferGeometry(), p = [], id = [], U = 5, V = 4, c = new THREE.Vector3(); let q = 0;
+    const at = (u, v, inner) => { const e = curve.getPoint(clamp((j + v + (u > 0 && u < 1 ? 0 : 0)) / rows)), r = Math.max(0, e.x - (inner ? thick : 0)), a = mix(a0, a1, u); return [Math.cos(a) * r, e.y + (inner ? 0 : 0), Math.sin(a) * r]; };
+    for (const inner of [0, 1]) for (let v = 0; v <= V; v++) for (let u = 0; u <= U; u++) { const z = at(u / U, v / V, inner); p.push(...z); c.add(new THREE.Vector3(...z)); q++; } c.multiplyScalar(1 / q); const row = U + 1, half = row * (V + 1);
+    for (let v = 0; v < V; v++) for (let u = 0; u < U; u++) { const k = v * row + u; id.push(k, k + row, k + 1, k + 1, k + row, k + row + 1); const z = k + half; id.push(z, z + 1, z + row, z + 1, z + row + 1, z + row); } const rim = []; for (let u = 0; u < U; u++) rim.push(u); for (let v = 0; v < V; v++) rim.push(v * row + U); for (let u = U; u > 0; u--) rim.push(V * row + u); for (let v = V; v > 0; v--) rim.push(v * row); rim.forEach((k, z) => { const n = rim[(z + 1) % rim.length]; id.push(k, n, k + half, n, n + half, k + half); });
+    g.setAttribute('home', new THREE.Float32BufferAttribute(p.slice(), 3)); for (let k = 0; k < p.length; k += 3) { p[k] -= c.x; p[k + 1] -= c.y; p[k + 2] -= c.z; } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); const faces = U * V * 12, edge = id.slice(faces); g.setIndex(id.slice(0, faces)); g.computeVertexNormals(); const round = g.toNonIndexed(); g.deleteAttribute('normal'); g.setIndex(edge); const rimG = g.toNonIndexed(); rimG.computeVertexNormals(); const one = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'home']) one.setAttribute(k, new THREE.Float32BufferAttribute([...round.attributes[k].array, ...rimG.attributes[k].array], 3)); out.push({ g: one, at: c.toArray(), size: .16 }); } }
+  return out;
+};
+/* A piece keeps the pattern of the place it came from. */
+const homed = (m) => { const old = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (s) => { old(s); s.vertexShader = s.vertexShader.replace('varying vec3 at;', 'varying vec3 at; attribute vec3 home;').replace('at=position;', 'at=home;'); }; m.customProgramCacheKey = () => 'home' + key; return m; };
+const rocks = (count, seed, inside, size, shape) => { const d = dice(seed); return Array.from({ length: count }, () => { let p; do p = [d() * 2 - 1, d(), d() * 2 - 1]; while (!inside(...p)); return { at: p, size: size * (.5 + d() * .9), shape, turn: [d() * 6, d() * 6, 0] }; }); };
+const MAKE = {
+  matka(into, seed) {
+    const line = [[.02, .0], [.52, .04], [.98, .42], [1.10, .92], [.86, 1.42], [.50, 1.62], [.46, 1.76], [.66, 1.92], [.70, 1.98]], clay = touched(matte('#c8623a', { roughness: .85, side: THREE.DoubleSide }), 'float k=length(at)*0.; diffuseColor.rgb*=.86+.24*speckle(at*6.); bump=(vec3(speckle(at*20.),speckle(at*20.+5.),speckle(at*20.+9.))-.5)*.12;');
+    const whole = group([0, 0, 0], into), curve = new THREE.CatmullRomCurve3(line.map(([r, y]) => new THREE.Vector3(r, y, 0))); mesh(turned(curve.getPoints(60).map((p) => [Math.max(.001, p.x), p.y]), 64), clay, [0, 0, 0], whole); mesh(turned(curve.getPoints(60).reverse().map((p) => [Math.max(.001, p.x - .07), p.y]), 64), matte('#7d3a22', { side: THREE.DoubleSide }), [0, 0, 0], whole);
+    const lineM = matte('#fff1d6'); for (const y of [.80, 1.16]) { const e = curve.getPoints(200).reduce((a, b) => Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a); mesh(new THREE.TorusGeometry(e.x, .022, 8, 72), lineM, [0, y, 0], whole).rotation.x = Math.PI / 2; } for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; mesh(ball(.05, 12), lineM, [Math.cos(a) * 1.085, .98, Math.sin(a) * 1.085], whole); }
+    return { h: 1.98, snap: 1.78, whole, stuff: clay, pieces: shell(line, 8, 6, seed, .08), power: 1, wet: ['#6cc3ff', 70, 1.0], tons: 2, dust: '#d98a5e' };
+  },
+  melon(into, seed) {
+    const skin = (y) => touched(shiny('#2f8f3a', { roughness: .4 }), `vec3 e=at-vec3(0.,${y},0.); float a=atan(e.z,e.x)*6.; float w=speckle(e*5.)*1.6; diffuseColor.rgb=mix(vec3(.035,.16,.05),vec3(.20,.52,.14),smoothstep(-.25,.35,sin(a*1.6667+w*1.4))); diffuseColor.rgb*=.85+.3*speckle(e*12.);`), whole = group([0, 0, 0], into), b = mesh(ball(1, 56), skin('0.'), [0, .98, 0], whole); b.scale.set(1.12, .98, 1.02); mesh(pipe([[0, 1.95, 0], [.03, 2.05, 0], [.12, 2.12, .02]], .035, 10), matte('#7a6a35'), [0, 0, 0], whole);
+    const flesh = touched(matte('#ff3b4a', { roughness: .5 }), 'diffuseColor.rgb*=.86+.3*speckle(at*9.); if(speckle(at*11.+4.)>.80) diffuseColor.rgb=vec3(.02);'), rind = shell([[.02, .0], [.70, .10], [1.10, .62], [1.10, 1.32], [.70, 1.86], [.02, 1.96]], 7, 5, seed, .16);
+    return { h: 1.96, snap: 1.42, whole, soft: b, stuff: homed(skin('.98')), inner: matte('#f2f8d2'), pieces: rind, extra: rocks(70, seed + 1, (x, y, z) => x * x + (y * 2 - 1) ** 2 + z * z < .7, .22, flesh), power: 1.35, wet: ['#ff3148', 190, 1.7], tons: 5 };
+  },
+  can(into) {
+    const label = paper(1024, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ff5a1f'); g.addColorStop(1, '#e8123c'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#ffd23f'; for (let i = 0; i < 4; i++) { x.beginPath(); x.arc(i * 256 + 128, 256, 118, 0, TAU); x.fill(); } x.fillStyle = '#17130a'; x.font = "400 74px 'Archivo Black'"; x.textAlign = 'center'; x.textBaseline = 'middle'; for (let i = 0; i < 4; i++) { x.save(); x.translate(i * 256 + 128, 256); x.rotate(-.2); x.fillText('FIZZ', 0, 4); x.restore(); } }); label.wrapS = THREE.RepeatWrapping;
+    const whole = group([0, 0, 0], into), g = new THREE.CylinderGeometry(.72, .72, 1.9, 96, 72, true), rest = g.attributes.position.array.slice(), wall = mesh(g, new THREE.MeshPhysicalMaterial({ map: label, metalness: .55, roughness: .30, clearcoat: .6, side: THREE.DoubleSide }), [0, 1.05, 0], whole), lid = mesh(turned([[0, -.03], [.56, -.03], [.60, .03], [.66, .03], [.72, -.10]], 64), metal('#dfe3ea', { roughness: .2, side: THREE.DoubleSide }), [0, 2.08, 0], whole), foot = mesh(turned([[.72, .10], [.58, 0], [0, .05]], 64), metal('#dfe3ea', { roughness: .2, side: THREE.DoubleSide }), [0, 0, 0], whole);
+    return { h: 2.1, snap: -1, whole, tons: 1, wet: ['#ffc98a', 150, 1.5], burst: 1.55, fold(y) { const k = clamp((y - .2) / 1.9, .04, 1), crush = 1 - k, p = g.attributes.position, w = 5; for (let i = 0; i < p.count; i++) { const X = rest[i * 3], Y = rest[i * 3 + 1], Z = rest[i * 3 + 2], v = (Y + .95) / 1.9, a = Math.atan2(Z, X), fade = Math.min(1, v * 6, (1 - v) * 6), r = 1 + fade * (Math.sin(v * w * TAU + Math.sin(a * 3) * 1.3 * crush) * .20 * Math.min(1, crush * 1.6) + Math.sin(a * 4 + v * 9) * .07 * crush + crush * .16); p.setXYZ(i, X * r, -.95 * k + v * 1.9 * k, Z * r); } p.needsUpdate = true; g.computeVertexNormals(); wall.position.y = .10 + .95 * k; lid.position.y = .13 + 1.9 * k; const t = Math.sin(crush * 7) * .10 * crush; lid.rotation.z = t * .4; } };
+  },
+  laddoo(into, seed) {
+    const m = touched(matte('#f0a326', { roughness: .7 }), 'diffuseColor.rgb*=.8+.4*speckle(at*7.);'), whole = group([0, 0, 0], into), grains = crowd(ball(.095, 12), m, 620, whole), d = dice(seed), c = new THREE.Color(); const spots = Array.from({ length: 620 }, (_, i) => { const y = 1 - (i + .5) / 620 * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r]; }); grains.place((i, o) => { const [x, y, z] = spots[i]; o.position.set(x * .92, .98 + y * .92, z * .92); o.scale.setScalar(.8 + d() * .5); }); grains.paint(() => c.set('#f0a326').offsetHSL((d() - .5) * .03, 0, (d() - .5) * .12)); mesh(ball(.93, 40), m, [0, .98, 0], whole); const nut = matte('#8fae3a'); for (let i = 0; i < 14; i++) { const [x, y, z] = spots[i * 41 + 9]; const q = mesh(new THREE.DodecahedronGeometry(.10, 0), nut, [x * .99, .98 + y * .99, z * .99], whole); q.scale.y = .5; }
+    return { h: 1.98, snap: 1.30, whole, soft: whole, bulge: 1, stuff: m, pieces: [], extra: rocks(230, seed + 3, (x, y, z) => x * x + (y * 2 - 1) ** 2 + z * z < .9, .17, m), power: .8, tons: 1, dust: '#f7c25a' };
+  },
+  coconut(into, seed) {
+    const husk = touched(matte('#7a4c2a', { roughness: .95 }), 'float a=atan(at.z,at.x); diffuseColor.rgb*=.55+.8*speckle(vec3(a*22.,at.y*3.,a*9.)); bump=(vec3(speckle(vec3(a*40.,at.y*4.,1.)),0.,speckle(vec3(a*40.,at.y*4.,7.)))-.5)*.9;'), whole = group([0, 0, 0], into); mesh(ball(1, 56), husk, [0, .96, 0], whole).scale.set(1, .97, 1); for (let i = 0; i < 3; i++) { const a = i * 2.094 + .9; mesh(ball(.10, 16), matte('#2c1a0f'), [Math.cos(a) * .24, 1.86, Math.sin(a) * .24], whole).scale.y = .4; } const milk = matte('#fffaf0', { roughness: .4 });
+    return { h: 1.94, snap: 1.62, whole, stuff: husk, inner: milk, pieces: shell([[.02, .0], [.66, .12], [1.0, .62], [1.0, 1.32], [.66, 1.82], [.02, 1.94]], 6, 4, seed, .20), power: 1.15, wet: ['#eef6ff', 150, 1.4], tons: 9 };
+  },
+  ice(into, seed) {
+    const m = new THREE.MeshPhysicalMaterial({ color: '#bfe6ff', roughness: .06, metalness: 0, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.7, transparent: true, opacity: .72 }), whole = group([0, 0, 0], into); mesh(pill(1.7, 1.7, 1.7, .10), m, [0, .85, 0], whole); const d = dice(seed), cr = matte('#fff'); for (let i = 0; i < 26; i++) mesh(ball(.02 + d() * .03, 8), cr, [(d() - .5) * 1.1, .35 + d(), (d() - .5) * 1.1], whole); const solid = new THREE.MeshPhysicalMaterial({ color: '#d2eeff', roughness: .08, clearcoat: 1, envMapIntensity: 1.6 });
+    return { h: 1.7, snap: 1.60, whole, stuff: solid, pieces: [], extra: rocks(150, seed, (x, y, z) => Math.max(Math.abs(x), Math.abs(z)) < .85, .34, solid), power: 1.5, tons: 4, dust: '#ffffff' };
+  },
+  ball(into) {
+    const tex = paper(1024, 512, (x, w, h) => { ['#ff3b4a', '#fff', '#2a7bff', '#fff', '#ffd23f', '#fff'].forEach((c, i) => { x.fillStyle = c; x.fillRect(i * w / 6, 0, w / 6 + 1, h); }); }), whole = group([0, 0, 0], into), b = mesh(ball(.98, 56), new THREE.MeshPhysicalMaterial({ map: tex, roughness: .35, clearcoat: .8 }), [0, .98, 0], whole);
+    return { h: 1.96, snap: .46, whole, soft: b, bulge: 1.5, stuff: new THREE.MeshPhysicalMaterial({ color: '#ff3b4a', roughness: .4, clearcoat: .6, side: THREE.DoubleSide }), pieces: shell([[.02, .0], [.9, .06], [1.5, .22], [.9, .40], [.02, .46]], 5, 4, 5, .03), power: 1.9, tons: 3 };
+  } };
+/* The press waits, comes down at an even speed, bites, and goes up again. Around the break the film runs slower, sound and all. */
+const T0 = .12, SLOW = .30, down = (s, h) => s < .55 ? mix(4.0, h + .02, land(span(s, .0, .55), 2)) : mix(h, .17, span(s, .62, 1.75));
+const things = P.things.map((k, i) => {
+  const g = group([0, 0, 0], scene), it = MAKE[k](g, 31 + i * 17), all = [...(it.pieces ?? []), ...(it.extra ?? [])]; let brk = 9; for (let s = .55; s < 1.8; s += .002) if (down(s, it.h) <= Math.max(it.snap, it.burst ?? -1)) { brk = s; break; } it.brk = brk; it.g = g;
+  const W = world({ rate: 240, turns: 1, keep: 120, gravity: [0, -9.8, 0], bounce: .30, rub: .5, drag: .1, loud: 1, ghosts: true }), d = dice(i * 13 + 5), base = Math.max(it.snap, 0) / it.h, pw = it.power ?? 1; W.plane([0, 1, 0], 0, { only: (n) => !W.balls[n].far }).plane([0, 1, 0], -1.35);
+  for (const q of all) { const y = q.shape ? q.at[1] * it.h * base : q.at[1] * base, x = q.at[0], z = q.at[2], r = Math.hypot(x, z) || .1, v = (1.9 + d() * 3.4) * pw; W.ball({ at: [x, y, z], v: [x / r * v * (.5 + r * .5), (.3 + d() * 2.4) * pw, z / r * v * (.5 + r * .5)], r: q.size * .42 }); }
+  it.first = all.length; const [wc, wn, wp] = it.wet ?? ['#fff', 0, 0]; for (let n = 0; n < wn; n++) { const a = d() * TAU, v = (1.4 + d() * 4.4) * wp, up = d() * d() * 4.6 * wp * .8; W.ball({ at: [Math.cos(a) * .7, d() * Math.max(.3, (it.burst ?? it.snap) * .8), Math.sin(a) * .7], v: [Math.cos(a) * v, up, Math.sin(a) * v], r: .035 + d() * d() * .075 }); }
+  /* Pieces that leave the round plate fall on to the ground beside it. */
+  W.plane([0, 1, 0], -.33, { only: () => false }); const run = W.run(3.2); it.run = run;
+  it.parts = (it.pieces ?? []).map((q, n) => { const m = mesh(q.g, it.stuff, [0, 0, 0], g); m.userData.n = n; return m; }); const spin = dice(i + 3); it.spin = all.map(() => new THREE.Vector3(spin() - .5, spin() - .5, spin() - .5).normalize());
+  if (it.extra) { const n0 = (it.pieces ?? []).length; it.crumbs = crowd(new THREE.DodecahedronGeometry(.5, 0), it.extra[0].shape, it.extra.length, g); it.n0 = n0; }
+  if (it.inner) it.cream = (it.pieces ?? []).map((q) => { const m = mesh(q.g, it.inner, [0, 0, 0], g); return m; });
+  if (wn) it.drops = crowd(ball(1, 12), new THREE.MeshPhysicalMaterial({ color: wc, roughness: .08, clearcoat: 1, envMapIntensity: 1.2 }), wn, g); it.wn = wn; it.rad = W.balls.map((b) => b.r);
+  if (it.dust) { it.haze = crowd(ball(1, 10), new THREE.MeshBasicMaterial({ color: it.dust, transparent: true, opacity: .035, depthWrite: false }), 46, g); it.puffs = Array.from({ length: 46 }, () => { const a = d() * TAU; return [Math.cos(a), Math.sin(a), 1.2 + d() * 2.6, d(), .25 + d() * .5]; }); }
+  return it;
+});
+/* From seconds of the film to seconds of the machine */
+const SPAN = 1.75, machine = (it, s) => { const a = it.brk + .015, start = .25, k = Math.min(1, (E - 1.35) / 1.65); s = Math.max(0, s - start * k); const before = a / 1.0; if (s < before) return s; const q = s - before; if (q < .85) return a + q * SLOW; return a + .85 * SLOW + (q - .85) * 1.25; };
+const spot = [0, 0, 0, 0], q0 = new THREE.Quaternion(), hidden = (o) => { o.scale.setScalar(1e-4); o.position.set(0, -30, 0); };
+let now = 0; function move(t) {
+  const i = Math.min(N - 1, Math.floor(t / E + 1e-6)), it = things[i], s = t - i * E, m = machine(it, s), end = E - .34, y0 = down(m, it.h), y = s > end ? mix(y0, 4.0, glide(s, end, E - .02)) : y0, a = m - it.brk; now = i;
+  things.forEach((q, n) => q.g.visible = n === i); ram.position.y = y; const load = m > .60 && y < it.h ? 1 : 0, tremble = load * (a < 0 ? .010 : 0), tr = dice(Math.round(t * 48) + 7);
+  /* It drops in, waits, and is cleared away at the end. */
+  const inn = land(clamp((s + .02) / .20), 2), away = i < N - 1 ? glide(s, E - .20, E - .02) : 0;  /* The last thing stays where it is. */ it.g.position.set(away * -7 + (tr() - .5) * tremble, (1 - inn) * 2.6, 0); const broke = it.snap > 0 && a >= 0;
+  it.whole.visible = !broke; if (it.fold) it.fold(Math.min(it.h, y0)); else if (!broke) { const k = clamp(Math.min(it.h, y) / it.h, .1, 1), fat = 1 + (1 / Math.sqrt(k) - 1) * (it.bulge ?? 1); if (it.soft && it.soft !== it.whole) { it.soft.scale.set((it.soft.userData.w ??= it.soft.scale.x) * fat, k * (it.soft.userData.y ??= it.soft.scale.y), (it.soft.userData.z ??= it.soft.scale.z) * fat); it.soft.position.y = it.h / 2 * k; } else it.whole.scale.set(fat, k, fat); }
+  const r = Math.max(0, a), show = a >= 0; const place = (n, o, scale) => { it.run.at(n, r, spot); let [x, yy, z] = spot; const R = Math.hypot(x, z); if (R < 1.34 && yy > y0 - it.rad[n]) yy = Math.max(it.rad[n] * .5, y0 - it.rad[n]); if (R > 1.7) { yy -= Math.min(1.33, Math.max(0, R - 1.7) * 2.2); } o.position.set(x, yy, z); o.quaternion.setFromAxisAngle(it.spin[n] ?? it.spin[0] ?? new THREE.Vector3(0, 1, 0), Math.min(spot[3], 40) * .28); if (scale) o.scale.setScalar(scale); };
+  it.parts.forEach((p, n) => { p.visible = show && !it.inner; if (it.inner) { p.visible = show; } if (show) place(n, p); }); it.cream?.forEach((p, n) => { p.visible = show; if (show) { place(n, p); p.scale.setScalar(.97); const l = Math.hypot(p.position.x, p.position.z) || 1; p.translateX(0); p.position.x -= it.pieces[n].at[0] * .06; p.position.z -= it.pieces[n].at[2] * .06; p.position.y -= (it.pieces[n].at[1] - it.h / 2) * .05; } });
+  it.crumbs?.place((n, o) => { if (!show) return hidden(o); place(it.n0 + n, o, it.extra[n].size); }); it.drops?.place((n, o) => { if (!show) return hidden(o); place(it.first + n, o, it.rad[it.first + n] * (1 + Math.sin(n) * .3)); o.quaternion.identity(); }); it.haze?.place((n, o) => { const [cx, cz, v, h, w] = it.puffs[n]; if (!show || r > 1.4) return hidden(o); const g = 1 - Math.exp(-r * 3); o.position.set(cx * (.6 + v * g), .15 + h * g * 1.1, cz * (.6 + v * g)); o.scale.setScalar(w * (.4 + g * 1.7) * Math.max(0, 1 - r / 1.4)); });
+  const hit = show ? Math.exp(-r * 9) : 0, ang = -.34 + Math.sin(t * .6) * .10 + (i % 2 ? .62 : 0), near = TALL ? 11.6 : 11.2, push = glide(s, .5, 1.6) * .9; f.look([Math.sin(ang) * (near - push), 2.55 + (tr() - .5) * hit * .12, Math.cos(ang) * (near - push)], [(TALL ? 0 : -1.25) + (tr() - .5) * hit * .10, TALL ? 1.18 : 1.15, 0]);
+}
+window.draw = (t) => {
+  t = Math.min(t, N * E - 1e-4); f.shoot(t, move); const i = Math.min(N - 1, Math.floor(t / E + 1e-6)), it = things[i], s = t - i * E, m = machine(it, s), a = m - it.brk, y = down(m, it.h), force = it.tons * (m < .6 ? 0 : a < 0 ? soft(span(m, .6, it.brk)) : 1 + Math.min(1, a) * .9);
+  $('#g span').textContent = force.toFixed(1); $('#g').style.transform = `scale(${1 + (a > 0 ? Math.exp(-a * 14) * .18 : 0)})`; $('#g').style.color = a > 0 && a < .28 ? '#ff5a3c' : '#fff'; const n = $('#n span'); n.textContent = P.names[i] ?? ''; const k = spring(s - .02, 15, 8), g = i < N - 1 ? glide(s, E - .24, E - .06) : 0; n.style.opacity = n.textContent && s > 0 ? 1 : 0; n.style.transform = `translateY(${(1 - k) * 160 + g * 260}px) rotate(-2.5deg)`;
+};
+</script></body></html>

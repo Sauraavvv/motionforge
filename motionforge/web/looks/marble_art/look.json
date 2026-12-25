@@ -1,0 +1,15 @@
+{
+ "title": "Marbles that paint",
+ "space": "3D",
+ "about": "More than a thousand glass marbles rain through pins, bounce, roll and pile up, and the heap turns out to be a picture. Real physics decides where each one lands. Choose a picture or write a short word.",
+ "duration": 10,
+ "endless": true,
+ "props": {
+  "picture": {"type": "choice", "default": "peacock", "options": ["peacock", "diya", "heart", "smile", "word"], "about": "What appears in the heap"},
+  "word": {"type": "text", "default": "नमस्ते", "min": 0, "max": 8, "about": "Shown when the picture is a word. Short ones read best"},
+  "title": {"type": "text", "default": "Dekho kya banta hai...", "min": 0, "max": 30, "about": "Line at the top while the marbles fall"},
+  "end": {"type": "text", "default": "Dekho, ban gaya!", "min": 0, "max": 24, "about": "Line at the top when the picture is there"},
+  "back": {"type": "color", "default": "#F3E9DA", "about": "Color of the wall"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

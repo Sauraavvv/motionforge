@@ -1,0 +1,14 @@
+{
+ "title": "How deep is the ocean",
+ "space": "2D",
+ "about": "Flat vector explainer. A small yellow submarine sinks from the waves to the deepest known point. A counter runs, and real depths pass by: divers, whales, the Titanic, the deepest fish.",
+ "duration": 9,
+ "endless": true,
+ "props": {
+  "title": {"type": "text", "default": "How deep is the ocean?", "min": 0, "max": 32, "about": "Question at the surface"},
+  "labels": {"type": "lines", "default": ["Deepest scuba dive", "Sunlight ends", "Deepest whale dive", "Titanic", "Deepest fish on film"], "min": 5, "max": 5, "length": 24, "about": "Names of the stops at 332, 1,000, 2,992, 3,800 and 8,336 metres"},
+  "end": {"type": "text", "default": "Mount Everest would fit, with 2 km to spare.", "min": 0, "max": 52, "about": "Line at the bottom, at 10,935 metres"},
+  "sub": {"type": "color", "default": "#FFC52E", "about": "Submarine"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

@@ -1,0 +1,14 @@
+{
+ "title": "Clay flower",
+ "space": "3D",
+ "about": "Claymation with fingerprints, moved by hand twelve times a second. A seed drops into a pot, a can waters it, and a flower with a face opens and looks around for its bee.",
+ "duration": 7,
+ "endless": true,
+ "props": {
+  "lines": {"type": "lines", "default": ["small steps.", "big bloom."], "min": 1, "max": 2, "length": 18, "about": "First words, then the words when the flower opens"},
+  "petals": {"type": "color", "default": "#FF5D73", "about": "Petals"},
+  "pot": {"type": "color", "default": "#2F9C95", "about": "Pot"},
+  "back": {"type": "color", "default": "#FFC94D", "about": "Backdrop"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

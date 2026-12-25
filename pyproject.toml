@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "motionforge"
+version = "1.0.0"
+description = "Lets an AI agent make animated videos on your own computer, with 33 ready-made 2D and 3D styles"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = ["mcp==1.27.2", "Pillow==12.2.0", "pydantic==2.12.5", "resvg-py==0.6.0"]
+
+[project.scripts]
+motionforge = "motionforge.__main__:main"
+
+# Files that live outside the package in the project folder, but that an installed copy needs too.
+[tool.hatch.build.targets.wheel]
+packages = ["motionforge"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"examples/dawn.json" = "motionforge/examples/dawn.json"
+"examples/lens.json" = "motionforge/examples/lens.json"
+"examples/walk.json" = "motionforge/examples/walk.json"
+"examples/portrait" = "motionforge/examples/portrait"
+".claude/skills/motionforge/SKILL.md" = "motionforge/guide.md"

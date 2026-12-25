@@ -1,0 +1,26 @@
+{
+ "retired": true,
+ "title": "Voxel build",
+ "space": "3D",
+ "about": "A cottage builds itself block by block on a green hill, then its windows light up.",
+ "duration": 4.0,
+ "props": {
+  "lines": {
+   "type": "lines",
+   "default": [
+    "block by block",
+    "home."
+   ],
+   "min": 1,
+   "max": 2,
+   "length": 17,
+   "about": "The second line slams in at 2.7 s, best up to 9 letters"
+  }
+ },
+ "source": {
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "author": "Artem Novitckii",
+  "path": "skills/minecraft"
+ }
+}

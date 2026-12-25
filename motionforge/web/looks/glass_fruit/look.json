@@ -1,0 +1,15 @@
+{
+ "title": "Glass fruit, sliced",
+ "space": "3D",
+ "about": "Fruit of clear colored glass on a stone board. A knife goes through it slice by slice, the slices lean over and ring, and light bends inside them. Calm, close and made to be watched in a loop.",
+ "duration": 9,
+ "endless": false,
+ "pace": ["each", "fruits"],
+ "props": {
+  "fruits": {"type": "choices", "default": ["mango", "strawberry", "orange"], "options": ["mango", "strawberry", "orange", "apple", "lime", "plum"], "min": 1, "max": 6, "about": "What is sliced, one after another"},
+  "each": {"type": "number", "default": 3, "min": 2.4, "max": 6, "about": "Seconds for each fruit"},
+  "names": {"type": "lines", "default": ["", "", ""], "min": 0, "max": 6, "length": 16, "about": "A quiet word under each fruit, or nothing"},
+  "board": {"type": "choice", "default": "slate", "options": ["slate", "marble", "wood"], "about": "What it lies on"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

@@ -1,0 +1,13 @@
+{
+ "title": "Rain in oil paint",
+ "space": "2D",
+ "about": "A street in the rain, laid down stroke by stroke with a loaded brush. Lamps and a tram glow in the wet road, someone walks home under a red umbrella, and the paint never quite dries.",
+ "duration": 7,
+ "endless": true,
+ "props": {
+  "umbrella": {"type": "color", "default": "#E3262B", "about": "Umbrella"},
+  "mood": {"type": "choice", "default": "evening", "options": ["evening", "dawn", "night"], "about": "Colors of the sky and the street"},
+  "stroke": {"type": "number", "default": 1, "min": 0.7, "max": 1.6, "about": "Size of the brush"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

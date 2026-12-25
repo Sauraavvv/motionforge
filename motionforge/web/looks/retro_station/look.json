@@ -1,0 +1,55 @@
+{
+ "retired": true,
+ "title": "PS1 low poly",
+ "space": "3D",
+ "about": "Chunky pixels, wobbling corners and dithering. A dog waits at a station, a train passes and it starts to snow.",
+ "duration": 4.8,
+ "props": {
+  "lines": {
+   "type": "lines",
+   "default": [
+    "he waited every day",
+    "for almost 10 years"
+   ],
+   "min": 1,
+   "max": 2,
+   "length": 28,
+   "about": "Captions, from 0.3 s and 2.6 s"
+  },
+  "sign": {
+   "type": "text",
+   "default": "SHIBUYA",
+   "min": 0,
+   "max": 20,
+   "about": "Station sign in Latin capitals",
+   "pattern": "[A-Za-z0-9 .\\-]*"
+  },
+  "prev": {
+   "type": "text",
+   "default": "EBISU",
+   "min": 0,
+   "max": 9,
+   "about": "The station before",
+   "pattern": "[A-Za-z0-9 .\\-]*"
+  },
+  "next": {
+   "type": "text",
+   "default": "HARAJUKU",
+   "min": 0,
+   "max": 9,
+   "about": "The station after",
+   "pattern": "[A-Za-z0-9 .\\-]*"
+  },
+  "snow": {
+   "type": "flag",
+   "default": true,
+   "about": "Winter comes after the train"
+  }
+ },
+ "source": {
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "author": "Artem Novitckii",
+  "path": "skills/low-poly"
+ }
+}

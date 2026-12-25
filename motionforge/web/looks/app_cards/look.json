@@ -1,0 +1,91 @@
+{
+ "title": "App cards",
+ "space": "2D",
+ "about": "Interface motion. Frosted-glass notification cards spring in over a slow color gradient, push the older ones down, and the last one lights up.",
+ "duration": 5,
+ "endless": true,
+ "props": {
+  "title": {
+   "type": "text",
+   "default": "Your morning, sorted.",
+   "min": 0,
+   "max": 40,
+   "about": "Headline. Above the cards when upright, beside them when wide"
+  },
+  "cards": {
+   "type": "lines",
+   "default": [
+    "New order",
+    "Payment received",
+    "3 new followers",
+    "Goal reached"
+   ],
+   "min": 1,
+   "max": 5,
+   "length": 26,
+   "about": "Heading of each card, in the order they arrive"
+  },
+  "notes": {
+   "type": "lines",
+   "default": [
+    "2 × Handmade mug",
+    "₹1,499 from Asha",
+    "Riya, Kabir and Meera",
+    "10,000 steps today"
+   ],
+   "min": 1,
+   "max": 5,
+   "length": 40,
+   "about": "Second line of each card"
+  },
+  "icons": {
+   "type": "choices",
+   "default": [
+    "bag",
+    "money",
+    "person",
+    "trophy"
+   ],
+   "options": [
+    "bag",
+    "money",
+    "person",
+    "trophy",
+    "bell",
+    "chat",
+    "heart",
+    "star",
+    "clock",
+    "chart",
+    "check",
+    "play"
+   ],
+   "min": 1,
+   "max": 5,
+   "about": "Icon of each card"
+  },
+  "color": {
+   "type": "color",
+   "default": "#6D5BFF",
+   "about": "Main color. The others are worked out from it"
+  },
+  "dark": {
+   "type": "flag",
+   "default": false,
+   "about": "Dark interface"
+  },
+  "seconds": {
+   "type": "number",
+   "default": 5,
+   "min": 3,
+   "max": 20,
+   "about": "Time until everything has appeared. Match it to the voice"
+  }
+ },
+ "source": {
+  "repository": "",
+  "license": "MIT",
+  "author": "MotionForge",
+  "path": ""
+ }
+}

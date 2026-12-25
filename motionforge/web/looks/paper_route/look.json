@@ -1,0 +1,17 @@
+{
+ "title": "Paper map with a red thread",
+ "space": "2D",
+ "about": "An editorial explainer made of torn and cut paper, moved by hand. A red thread is pulled from city to city over a real coastline, pins drop, strips of paper name the places, and a small cut-out ship or plane travels along. Choose any 2 to 5 of 46 cities. The map has no borders on it.",
+ "duration": 10,
+ "endless": true,
+ "props": {
+  "title": {"type": "lines", "default": ["Kali mirch", "Rome kaise pahunchi?"], "min": 1, "max": 2, "length": 24, "about": "Headline, one or two lines"},
+  "mark": {"type": "text", "default": "Rome", "min": 0, "max": 20, "about": "Word of the headline that gets the yellow marker"},
+  "cities": {"type": "choices", "default": ["kochi", "aden", "berenice", "alexandria", "rome"], "options": ["delhi", "mumbai", "kolkata", "chennai", "bengaluru", "hyderabad", "kochi", "goa", "jaipur", "varanasi", "leh", "srinagar", "dubai", "muscat", "aden", "mecca", "berenice", "cairo", "alexandria", "istanbul", "baghdad", "rome", "venice", "lisbon", "london", "paris", "berlin", "moscow", "new_york", "san_francisco", "rio", "cape_town", "nairobi", "zanzibar", "colombo", "kathmandu", "dhaka", "bangkok", "singapore", "jakarta", "hong_kong", "beijing", "xian", "tokyo", "sydney", "samarkand"], "min": 2, "max": 5, "about": "Where the thread goes, in order"},
+  "names": {"type": "lines", "default": ["Kerala", "Aden", "Berenice", "Alexandria", "Rome"], "min": 0, "max": 5, "length": 18, "about": "What the strips say, in the same order. Without it the names of the cities"},
+  "facts": {"type": "lines", "default": ["2,000 saal pehle", "Mansoon ki hawa se samundar paar", "Rome mein mirch ka bada shauk tha"], "min": 0, "max": 3, "length": 36, "about": "Notes that are stuck on one after another"},
+  "by": {"type": "choice", "default": "ship", "options": ["ship", "plane", "truck", "none"], "about": "What travels along the thread"},
+  "sea": {"type": "color", "default": "#5FA8A6", "about": "Color of the sea paper"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

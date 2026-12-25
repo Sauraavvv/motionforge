@@ -1,0 +1,55 @@
+{
+ "retired": true,
+ "title": "One horizon, many worlds",
+ "space": "3D",
+ "about": "A calm launch film. The curved horizon stays in place while photographic worlds cut around it and a small traveller keeps walking.",
+ "duration": 4.4,
+ "props": {
+  "title": {
+   "type": "text",
+   "default": "Keep going",
+   "min": 0,
+   "max": 16,
+   "about": "Fades in on the last world"
+  },
+  "worlds": {
+   "type": "choices",
+   "default": [
+    "savanna",
+    "steppe",
+    "sea",
+    "dune",
+    "ice",
+    "orbit",
+    "moon",
+    "mars"
+   ],
+   "options": [
+    "savanna",
+    "steppe",
+    "sea",
+    "dune",
+    "ice",
+    "orbit",
+    "moon",
+    "mars"
+   ],
+   "min": 2,
+   "max": 10,
+   "about": "In order. The last one stays and holds the title, so do not end on ice"
+  },
+  "grain": {
+   "type": "number",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "about": "Film grain"
+  }
+ },
+ "source": {
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "author": "Artem Novitckii",
+  "path": "skills/anthropic"
+ }
+}

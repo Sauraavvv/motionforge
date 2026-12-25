@@ -1,0 +1,16 @@
+{
+ "title": "Press against everything",
+ "space": "3D",
+ "about": "A hydraulic press comes down on one thing after another. A clay pot shatters, a can folds, a melon bursts, a laddoo crumbles. Every piece flies by real physics, in slow motion at the best moment, while a dial counts the tonnes.",
+ "duration": 9,
+ "endless": false,
+ "pace": ["each", "things"],
+ "props": {
+  "things": {"type": "choices", "default": ["matka", "melon", "can"], "options": ["matka", "melon", "can", "laddoo", "coconut", "ice", "ball"], "min": 1, "max": 7, "about": "What is crushed, one after another"},
+  "each": {"type": "number", "default": 3, "min": 2.4, "max": 5, "about": "Seconds for each thing"},
+  "title": {"type": "text", "default": "Press vs Sab Kuch", "min": 0, "max": 28, "about": "Line at the top"},
+  "names": {"type": "lines", "default": ["Matka", "Tarbooz", "Can"], "min": 1, "max": 7, "length": 14, "about": "The name of each thing, in the same order"},
+  "press": {"type": "color", "default": "#F2B21B", "about": "Color of the machine"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

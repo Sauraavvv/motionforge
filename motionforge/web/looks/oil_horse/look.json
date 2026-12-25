@@ -1,0 +1,14 @@
+{
+ "retired": true,
+ "title": "A living oil painting",
+ "space": "2D",
+ "about": "Brush strokes lay down a galloping horse, wheat and a swirling evening sky, then the horse leaps across the sun. The paint keeps moving.",
+ "duration": 5,
+ "props": {},
+ "source": {
+  "repository": "https://github.com/krisuuu2/code-animation-skill",
+  "license": "MIT",
+  "author": "krisuuu2",
+  "path": "kit/scenes/oil_paint"
+ }
+}

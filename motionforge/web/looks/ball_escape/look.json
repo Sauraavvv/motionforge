@@ -1,0 +1,17 @@
+{
+ "title": "Which ball gets out first",
+ "space": "2D",
+ "about": "Glowing balls bounce around inside turning rings, and each ring has one gap. Whoever finds the gap breaks the ring. Real physics decides who gets out first, always just before the end. One to four balls with names.",
+ "duration": 12,
+ "endless": true,
+ "props": {
+  "title": {"type": "text", "default": "Kaun niklega pehle?", "min": 0, "max": 30, "about": "Question at the top"},
+  "names": {"type": "lines", "default": ["Chai", "Coffee"], "min": 1, "max": 4, "length": 12, "about": "One name for every ball, one to four"},
+  "end": {"type": "text", "default": "jeet gayi!", "min": 0, "max": 20, "about": "What follows the name of the winner"},
+  "rings": {"type": "number", "default": 6, "min": 3, "max": 9, "whole": true, "about": "Rings around the balls"},
+  "seconds": {"type": "number", "default": 12, "min": 8, "max": 30, "about": "Length. The winner gets out about two seconds before the end"},
+  "round": {"type": "number", "default": 1, "min": 1, "max": 99, "whole": true, "about": "Another number plays another game, with another course and perhaps another winner"},
+  "palette": {"type": "choice", "default": "neon", "options": ["neon", "fire", "ice"], "about": "Colors of the rings"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

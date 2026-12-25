@@ -1,0 +1,78 @@
+{
+ "version": 1,
+ "fps": 24,
+ "frames": 144,
+ "layers": [
+  {
+   "id": "paper",
+   "kind": "backdrop",
+   "color": "#F2C98A",
+   "tracks": {}
+  },
+  {
+   "id": "pip",
+   "kind": "model",
+   "asset": "pip",
+   "style": "toon",
+   "color": "#E8553A",
+   "facing": 80,
+   "actions": [
+    {
+     "clip": "walk",
+     "start": 4,
+     "end": 85,
+     "distance": 1.92
+    },
+    {
+     "clip": "turn",
+     "start": 86,
+     "end": 102,
+     "to": 8
+    },
+    {
+     "clip": "wave",
+     "start": 102,
+     "end": 142
+    }
+   ],
+   "tracks": {
+    "x": [
+     {"frame": 0, "value": 280}
+    ],
+    "y": [
+     {"frame": 0, "value": 372}
+    ],
+    "distance": [
+     {"frame": 0, "value": 8}
+    ],
+    "elevation": [
+     {"frame": 0, "value": 10}
+    ],
+    "light": [
+     {"frame": 0, "value": -70},
+     {"frame": 144, "value": 45}
+    ]
+   }
+  },
+  {
+   "id": "name",
+   "kind": "title",
+   "text": "Pip goes 3D",
+   "size": 64,
+   "align": "left",
+   "color": "#2A3350",
+   "tracks": {
+    "x": [
+     {"frame": 0, "value": 96}
+    ],
+    "y": [
+     {"frame": 0, "value": 110}
+    ],
+    "opacity": [
+     {"frame": 100, "value": 0},
+     {"frame": 116, "value": 1}
+    ]
+   }
+  }
+ ]
+}

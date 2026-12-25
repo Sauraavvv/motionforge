@@ -1,0 +1,760 @@
+{
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "description": "A clip from the shared library on frames [start, end). Walks and turns move the feet, so they cannot overlap.",
+      "properties": {
+        "clip": {
+          "enum": [
+            "walk",
+            "turn",
+            "wave",
+            "nod"
+          ],
+          "title": "Clip",
+          "type": "string"
+        },
+        "start": {
+          "maximum": 360,
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "maximum": 360,
+          "minimum": 1,
+          "title": "End",
+          "type": "integer"
+        },
+        "distance": {
+          "anyOf": [
+            {
+              "maximum": 12,
+              "minimum": -12,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Walk only. Body heights, negative to the left",
+          "title": "Distance"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "maximum": 90,
+              "minimum": -90,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Turn only. 0 faces the viewer, 90 faces right",
+          "title": "To"
+        }
+      },
+      "required": [
+        "clip",
+        "start",
+        "end"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "Art": {
+      "additionalProperties": false,
+      "description": "A procedural preset drawn in 2D.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "sky",
+            "ridge",
+            "forest",
+            "birds",
+            "balloon",
+            "disc",
+            "backdrop",
+            "ground"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "color": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "tracks": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/Key"
+            },
+            "type": "array"
+          },
+          "propertyNames": {
+            "enum": [
+              "x",
+              "y",
+              "scale",
+              "yaw"
+            ]
+          },
+          "title": "Tracks",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "color",
+        "tracks"
+      ],
+      "title": "Art",
+      "type": "object"
+    },
+    "Cue": {
+      "additionalProperties": false,
+      "description": "A sound in a shot. It moves with the shot and stops at the shot's end, unless runs_on is set.\nIn a crossfade, a sound that the end of its shot cuts off fades out with the picture, and one that starts on\nframe 0 fades in with it. Its own fade_in or fade_out replaces that.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "asset": {
+          "pattern": "^[a-f0-9]{24}$",
+          "title": "Asset",
+          "type": "string"
+        },
+        "at": {
+          "default": 0,
+          "description": "Frame in the shot where it starts",
+          "exclusiveMaximum": 360,
+          "minimum": 0,
+          "title": "At",
+          "type": "integer"
+        },
+        "skip": {
+          "default": 0,
+          "description": "Samples to skip at the start of the file, at 48 kHz",
+          "minimum": 0,
+          "title": "Skip",
+          "type": "integer"
+        },
+        "samples": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Length to play at 48 kHz. Omit to play to the end",
+          "title": "Samples"
+        },
+        "gain": {
+          "default": 0,
+          "description": "Decibels",
+          "maximum": 12,
+          "minimum": -60,
+          "title": "Gain",
+          "type": "number"
+        },
+        "fade_in": {
+          "default": 0,
+          "description": "Frames",
+          "maximum": 360,
+          "minimum": 0,
+          "title": "Fade In",
+          "type": "integer"
+        },
+        "fade_out": {
+          "default": 0,
+          "description": "Frames",
+          "maximum": 360,
+          "minimum": 0,
+          "title": "Fade Out",
+          "type": "integer"
+        },
+        "runs_on": {
+          "default": false,
+          "description": "Keep playing after the shot ends, under the shots that follow",
+          "title": "Runs On",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "asset"
+      ],
+      "title": "Cue",
+      "type": "object"
+    },
+    "Graphic": {
+      "additionalProperties": false,
+      "description": "An imported SVG or PNG. x and y place its center. scale 1 is its own size in canvas units.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "graphic",
+          "title": "Kind",
+          "type": "string"
+        },
+        "asset": {
+          "pattern": "^[a-f0-9]{24}$",
+          "title": "Asset",
+          "type": "string"
+        },
+        "tracks": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/Key"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "propertyNames": {
+            "enum": [
+              "x",
+              "y",
+              "scale",
+              "yaw",
+              "opacity"
+            ]
+          },
+          "title": "Tracks",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "asset"
+      ],
+      "title": "Graphic",
+      "type": "object"
+    },
+    "Key": {
+      "additionalProperties": false,
+      "properties": {
+        "frame": {
+          "maximum": 360,
+          "minimum": 0,
+          "title": "Frame",
+          "type": "integer"
+        },
+        "value": {
+          "maximum": 3600,
+          "minimum": -3600,
+          "title": "Value",
+          "type": "number"
+        },
+        "ease": {
+          "default": "smooth",
+          "enum": [
+            "linear",
+            "smooth"
+          ],
+          "title": "Ease",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame",
+        "value"
+      ],
+      "title": "Key",
+      "type": "object"
+    },
+    "Look": {
+      "additionalProperties": false,
+      "description": "A ready-made animated scene in a style of its own, drawn by Chrome. It fills the frame and hides what is below it.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "look",
+          "title": "Kind",
+          "type": "string"
+        },
+        "look": {
+          "description": "A name from list_looks",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Look",
+          "type": "string"
+        },
+        "props": {
+          "default": {},
+          "description": "Only what differs from the defaults that list_looks shows",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]{0,31}$": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                }
+              ]
+            }
+          },
+          "title": "Props",
+          "type": "object"
+        },
+        "tracks": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/Key"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "description": "time is the second of the scene to show. Without it the scene plays at its own speed and then holds",
+          "propertyNames": {
+            "enum": [
+              "time",
+              "opacity"
+            ]
+          },
+          "title": "Tracks",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "look"
+      ],
+      "title": "Look",
+      "type": "object"
+    },
+    "Model": {
+      "additionalProperties": false,
+      "description": "A 3D subject rendered by Blender. The camera orbits it in degrees at a distance counted in subject heights.\nAn imported character with two arms and two legs stands, breathes and performs like pip, in its own proportions.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "facing": {
+          "default": 25,
+          "description": "Direction before the first walk or turn",
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Facing",
+          "type": "number"
+        },
+        "actions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "maxItems": 32,
+          "title": "Actions",
+          "type": "array"
+        },
+        "speech": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Audio cue in this shot that drives the mouth",
+          "title": "Speech"
+        },
+        "kind": {
+          "const": "model",
+          "title": "Kind",
+          "type": "string"
+        },
+        "asset": {
+          "anyOf": [
+            {
+              "enum": [
+                "lens",
+                "pip"
+              ],
+              "type": "string"
+            },
+            {
+              "pattern": "^[a-f0-9]{24}$",
+              "type": "string"
+            }
+          ],
+          "title": "Asset"
+        },
+        "style": {
+          "default": "studio",
+          "description": "studio and toon use EEVEE. real uses Cycles, about 4 times slower",
+          "enum": [
+            "studio",
+            "toon",
+            "real"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "color": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "bones": {
+          "additionalProperties": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "default": {},
+          "description": "Imported characters only. Bone names in the file for limbs that were not recognized, such as {\"thigh_l\": \"Bone.012\"}",
+          "propertyNames": {
+            "enum": [
+              "head",
+              "upper_arm_l",
+              "upper_arm_r",
+              "forearm_l",
+              "forearm_r",
+              "hand_l",
+              "hand_r",
+              "thigh_l",
+              "thigh_r",
+              "shin_l",
+              "shin_r",
+              "foot_l",
+              "foot_r",
+              "toe_l",
+              "toe_r"
+            ]
+          },
+          "title": "Bones",
+          "type": "object"
+        },
+        "still": {
+          "default": false,
+          "description": "Keep an imported character in the pose stored in its file",
+          "title": "Still",
+          "type": "boolean"
+        },
+        "tracks": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/Key"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "propertyNames": {
+            "enum": [
+              "x",
+              "y",
+              "orbit",
+              "elevation",
+              "distance",
+              "light"
+            ]
+          },
+          "title": "Tracks",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "asset",
+        "color"
+      ],
+      "title": "Model",
+      "type": "object"
+    },
+    "Puppet": {
+      "additionalProperties": false,
+      "description": "A drawn cutout character. x and y place the ground under its feet. scale 1 is 360 units tall.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "facing": {
+          "default": 25,
+          "description": "Direction before the first walk or turn",
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Facing",
+          "type": "number"
+        },
+        "actions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "maxItems": 32,
+          "title": "Actions",
+          "type": "array"
+        },
+        "speech": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Audio cue in this shot that drives the mouth",
+          "title": "Speech"
+        },
+        "kind": {
+          "const": "puppet",
+          "title": "Kind",
+          "type": "string"
+        },
+        "rig": {
+          "const": "pip",
+          "default": "pip",
+          "title": "Rig",
+          "type": "string"
+        },
+        "color": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "tracks": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/Key"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "propertyNames": {
+            "enum": [
+              "x",
+              "y",
+              "scale"
+            ]
+          },
+          "title": "Tracks",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "color"
+      ],
+      "title": "Puppet",
+      "type": "object"
+    },
+    "Title": {
+      "additionalProperties": false,
+      "description": "One line of text, rendered as SVG with the bundled fonts. x follows align and y is the middle of a capital.",
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "title",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "size": {
+          "default": 72,
+          "description": "Font size in canvas units",
+          "maximum": 400,
+          "minimum": 8,
+          "title": "Size",
+          "type": "number"
+        },
+        "weight": {
+          "default": "bold",
+          "enum": [
+            "regular",
+            "bold"
+          ],
+          "title": "Weight",
+          "type": "string"
+        },
+        "align": {
+          "default": "center",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "title": "Align",
+          "type": "string"
+        },
+        "color": {
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "tracks": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/Key"
+            },
+            "type": "array"
+          },
+          "default": {},
+          "propertyNames": {
+            "enum": [
+              "x",
+              "y",
+              "scale",
+              "opacity"
+            ]
+          },
+          "title": "Tracks",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "text",
+        "color"
+      ],
+      "title": "Title",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "fps": {
+      "maximum": 30,
+      "minimum": 12,
+      "title": "Fps",
+      "type": "integer"
+    },
+    "frames": {
+      "maximum": 360,
+      "minimum": 1,
+      "title": "Frames",
+      "type": "integer"
+    },
+    "layers": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "backdrop": "#/$defs/Art",
+            "balloon": "#/$defs/Art",
+            "birds": "#/$defs/Art",
+            "disc": "#/$defs/Art",
+            "forest": "#/$defs/Art",
+            "graphic": "#/$defs/Graphic",
+            "ground": "#/$defs/Art",
+            "look": "#/$defs/Look",
+            "model": "#/$defs/Model",
+            "puppet": "#/$defs/Puppet",
+            "ridge": "#/$defs/Art",
+            "sky": "#/$defs/Art",
+            "title": "#/$defs/Title"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Art"
+          },
+          {
+            "$ref": "#/$defs/Title"
+          },
+          {
+            "$ref": "#/$defs/Graphic"
+          },
+          {
+            "$ref": "#/$defs/Puppet"
+          },
+          {
+            "$ref": "#/$defs/Model"
+          },
+          {
+            "$ref": "#/$defs/Look"
+          }
+        ]
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "title": "Layers",
+      "type": "array"
+    },
+    "audio": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Cue"
+      },
+      "maxItems": 16,
+      "title": "Audio",
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "fps",
+    "frames",
+    "layers"
+  ],
+  "title": "Scene",
+  "type": "object"
+}

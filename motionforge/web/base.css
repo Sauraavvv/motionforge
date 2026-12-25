@@ -1,0 +1,16 @@
+/* Shared by every look. The Hindi letters of each font come from Noto Sans Devanagari. */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100vw;height:100vh;overflow:hidden;background:transparent}
+@font-face{font-family:'Inter';font-weight:400;src:url(/fonts/NotoSansDevanagari-Regular.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
+@font-face{font-family:'Inter';font-weight:500;src:url(/fonts/NotoSansDevanagari-Regular.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
+@font-face{font-family:'Inter';font-weight:600;src:url(/fonts/NotoSansDevanagari-Bold.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
+@font-face{font-family:'Inter';font-weight:700;src:url(/fonts/NotoSansDevanagari-Bold.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
+@font-face{font-family:'Poppins';font-weight:400;src:url(/fonts/NotoSansDevanagari-Regular.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
+@font-face{font-family:'Poppins';font-weight:500;src:url(/fonts/NotoSansDevanagari-Regular.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
+@font-face{font-family:'Poppins';font-weight:600;src:url(/fonts/NotoSansDevanagari-Bold.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
+@font-face{font-family:'Inter Tight';font-weight:700;src:url(/fonts/NotoSansDevanagari-Bold.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
+@font-face{font-family:'Inter Tight';font-weight:800;src:url(/fonts/NotoSansDevanagari-Bold.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
+@font-face{font-family:'Archivo Black';font-weight:400;src:url(/fonts/NotoSansDevanagari-Bold.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
+@font-face{font-family:'Newsreader';font-weight:500;src:url(/fonts/NotoSansDevanagari-Regular.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
+@font-face{font-family:'Montserrat';font-weight:800;src:url(/fonts/NotoSansDevanagari-Bold.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}
+@font-face{font-family:'Pixelify';font-weight:700;src:url(/fonts/NotoSansDevanagari-Bold.ttf);unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC,U+A8E0-A8FF}

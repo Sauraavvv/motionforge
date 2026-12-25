@@ -1,0 +1,14 @@
+{
+ "title": "Drawn with one line",
+ "space": "2D",
+ "about": "One line that never lifts from the paper. It becomes a home, a bicycle, mountains, a city and a plane, touches of color drop in behind it, and at the end the whole journey is seen at once.",
+ "duration": 8,
+ "endless": true,
+ "props": {
+  "lines": {"type": "lines", "default": ["start small.", "keep moving.", "look how far you came."], "min": 1, "max": 3, "length": 26, "about": "Words at the start, on the way and at the end"},
+  "ink": {"type": "color", "default": "#1D2A4D", "about": "Line"},
+  "paper": {"type": "color", "default": "#FBF4E6", "about": "Paper"},
+  "accent": {"type": "color", "default": "#FF6B35", "about": "Ball that draws, roof and sun"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

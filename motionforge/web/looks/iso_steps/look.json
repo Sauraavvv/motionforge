@@ -1,0 +1,78 @@
+{
+ "title": "Isometric steps",
+ "space": "3D",
+ "about": "A soft isometric explainer. Little scenes rise on tiles one after another, a path connects them, and small parcels keep moving along it. Good for how something works.",
+ "duration": 6,
+ "endless": true,
+ "props": {
+  "title": {
+   "type": "text",
+   "default": "From farm to doorstep",
+   "min": 0,
+   "max": 34,
+   "about": "Headline"
+  },
+  "names": {
+   "type": "lines",
+   "default": [
+    "Farm",
+    "Storage",
+    "Delivery",
+    "Home"
+   ],
+   "min": 2,
+   "max": 5,
+   "length": 14,
+   "about": "Label of each tile"
+  },
+  "things": {
+   "type": "choices",
+   "default": [
+    "farm",
+    "storage",
+    "truck",
+    "house"
+   ],
+   "options": [
+    "farm",
+    "storage",
+    "truck",
+    "house",
+    "shop",
+    "server",
+    "phone",
+    "chart",
+    "factory",
+    "coins",
+    "solar",
+    "tower"
+   ],
+   "min": 2,
+   "max": 5,
+   "about": "What stands on each tile, in the same order"
+  },
+  "color": {
+   "type": "color",
+   "default": "#5B6CFF",
+   "about": "Main color"
+  },
+  "back": {
+   "type": "color",
+   "default": "#E8ECFF",
+   "about": "Background"
+  },
+  "seconds": {
+   "type": "number",
+   "default": 6,
+   "min": 4,
+   "max": 30,
+   "about": "Time until everything has appeared. Match it to the voice"
+  }
+ },
+ "source": {
+  "repository": "",
+  "license": "MIT",
+  "author": "MotionForge",
+  "path": ""
+ }
+}

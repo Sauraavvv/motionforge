@@ -1,0 +1,78 @@
+{
+ "retired": true,
+ "title": "Exploded view",
+ "space": "3D",
+ "about": "A phone comes apart layer by layer on a dark studio backdrop, and each part gets a thin line and a label.",
+ "duration": 4.2,
+ "props": {
+  "title": {
+   "type": "text",
+   "default": "Phone",
+   "min": 0,
+   "max": 16,
+   "about": "Header"
+  },
+  "subtitle": {
+   "type": "text",
+   "default": "Exploded view",
+   "min": 0,
+   "max": 24,
+   "about": "Header, second part"
+  },
+  "names": {
+   "type": "lines",
+   "default": [
+    "Cover glass",
+    "OLED display",
+    "Titanium frame",
+    "Logic board",
+    "Battery",
+    "Back glass"
+   ],
+   "min": 6,
+   "max": 6,
+   "length": 18,
+   "about": "Six parts from the top. An empty name hides one"
+  },
+  "notes": {
+   "type": "lines",
+   "default": [
+    "toughened · 0.6 mm",
+    "6.3 in · 120 Hz",
+    "grade 5 · 7.8 mm",
+    "3 nm chip · 8 GB",
+    "3,582 mAh",
+    "matte · magnet ring"
+   ],
+   "min": 6,
+   "max": 6,
+   "length": 24,
+   "about": "One short note for each part"
+  },
+  "time": {
+   "type": "text",
+   "default": "9:41",
+   "min": 0,
+   "max": 5,
+   "about": "On the lock screen"
+  },
+  "date": {
+   "type": "text",
+   "default": "Saturday 1 November",
+   "min": 0,
+   "max": 24,
+   "about": "On the lock screen"
+  },
+  "accent": {
+   "type": "color",
+   "default": "#F08A5D",
+   "about": "Numbers and dots"
+  }
+ },
+ "source": {
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "author": "Artem Novitckii",
+  "path": "skills/breakdown"
+ }
+}

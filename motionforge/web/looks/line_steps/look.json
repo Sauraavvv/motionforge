@@ -1,0 +1,39 @@
+{
+ "retired": true,
+ "title": "One dot climbs the steps",
+ "space": "2D",
+ "about": "Hairline steps rise one by one, a dot hops up, and an orbit draws around it at the top.",
+ "duration": 4.1,
+ "props": {
+  "lines": {
+   "type": "lines",
+   "default": [
+    "every step feels small.",
+    "until you look back."
+   ],
+   "min": 1,
+   "max": 2,
+   "length": 34,
+   "about": "The second line appears at the top"
+  },
+  "steps": {
+   "type": "number",
+   "default": 5,
+   "min": 3,
+   "max": 7,
+   "about": "How many steps",
+   "whole": true
+  },
+  "light": {
+   "type": "flag",
+   "default": false,
+   "about": "Black lines on white"
+  }
+ },
+ "source": {
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "author": "Artem Novitckii",
+  "path": "skills/minimalistic-graphics"
+ }
+}

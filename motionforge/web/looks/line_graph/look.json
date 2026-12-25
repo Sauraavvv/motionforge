@@ -1,0 +1,92 @@
+{
+ "retired": true,
+ "title": "Growing line graph",
+ "space": "2D",
+ "about": "One smooth line draws itself while one big number counts up with its tip.",
+ "duration": 4.0,
+ "props": {
+  "label": {
+   "type": "text",
+   "default": "Followers",
+   "min": 0,
+   "max": 32,
+   "about": "What the number counts"
+  },
+  "values": {
+   "type": "numbers",
+   "default": [
+    1.2,
+    2.1,
+    3.4,
+    5,
+    9,
+    24,
+    51,
+    78,
+    100
+   ],
+   "min": 2,
+   "max": 60,
+   "low": 0,
+   "about": "One value per point, oldest first"
+  },
+  "labels": {
+   "type": "lines",
+   "default": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep"
+   ],
+   "min": 0,
+   "max": 60,
+   "length": 10,
+   "about": "One per value, or none"
+  },
+  "final": {
+   "type": "number",
+   "default": 100000,
+   "min": 0,
+   "max": 1000000000000000.0,
+   "about": "The number the count lands on"
+  },
+  "prefix": {
+   "type": "text",
+   "default": "",
+   "min": 0,
+   "max": 6,
+   "about": "Such as ₹"
+  },
+  "suffix": {
+   "type": "text",
+   "default": "",
+   "min": 0,
+   "max": 8,
+   "about": "Such as %"
+  },
+  "decimals": {
+   "type": "number",
+   "default": 0,
+   "min": 0,
+   "max": 3,
+   "about": "Digits after the point",
+   "whole": true
+  },
+  "dark": {
+   "type": "flag",
+   "default": false,
+   "about": "White line on black"
+  }
+ },
+ "source": {
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "author": "Artem Novitckii",
+  "path": "skills/graph"
+ }
+}

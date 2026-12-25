@@ -1,0 +1,47 @@
+{
+ "retired": true,
+ "title": "One dot grows into a tree",
+ "space": "2D",
+ "about": "Hairlines on black. One dot splits in two at every step until the tips light up.",
+ "duration": 4.3,
+ "props": {
+  "lines": {
+   "type": "lines",
+   "default": [
+    "one choice.",
+    "then the next."
+   ],
+   "min": 1,
+   "max": 2,
+   "length": 34,
+   "about": "The second line appears when the tree is complete"
+  },
+  "depth": {
+   "type": "number",
+   "default": 9,
+   "min": 6,
+   "max": 10,
+   "about": "How often it splits",
+   "whole": true
+  },
+  "seed": {
+   "type": "number",
+   "default": 5,
+   "min": 0,
+   "max": 9999,
+   "about": "Another number gives another tree",
+   "whole": true
+  },
+  "light": {
+   "type": "flag",
+   "default": false,
+   "about": "Black lines on white"
+  }
+ },
+ "source": {
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "author": "Artem Novitckii",
+  "path": "skills/dan-koe"
+ }
+}

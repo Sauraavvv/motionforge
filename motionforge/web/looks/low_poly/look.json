@@ -1,0 +1,14 @@
+{
+ "title": "Low-poly explainer: the pressure cooker",
+ "space": "3D",
+ "about": "An explainer that looks like a game from 1997, with big pixels and trembling corners. Why does a pressure cooker whistle? The camera looks through its wall: water boils, steam is trapped, the dial climbs to about 120 degrees, the weight lifts. Write your own words for each scene.",
+ "duration": 11.5,
+ "endless": true,
+ "props": {
+  "lines": {"type": "lines", "default": ["Cooker seeti kyun bajata hai?", "Paani ubla, bhaap andar phas gayi", "Dabaav badha, 100 se 120 degree!", "Zyada bhaap ne weight uthaya", "Isliye khaana jaldi pakta hai!"], "min": 5, "max": 5, "length": 40, "about": "The question, the boiling, the pressure, the whistle and the answer"},
+  "sound": {"type": "text", "default": "SEEEEETI!", "min": 0, "max": 12, "about": "Word that the whistle shouts"},
+  "wall": {"type": "color", "default": "#3E8F86", "about": "Color of the kitchen"},
+  "shirt": {"type": "color", "default": "#E0408A", "about": "Color of the cook's clothes"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/base.css"><script src="/base.js"></script>
+<style>
+@font-face{font-family:'Baloo';font-weight:800;src:url(/fonts/Baloo2.ttf)}
+@font-face{font-family:'Poppins';font-weight:500;src:url(/fonts/poppins-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-08FF,U+0980-20B8,U+20BA-2FFF}
+#c{position:absolute;inset:0;width:100vw;height:100vh}
+#words{position:absolute;left:0;right:0;top:170px;text-align:center;color:#fff}
+.wide #words{left:110px;right:auto;top:370px;width:720px;text-align:left}
+#title{font:800 150px/1.12 'Baloo';text-shadow:0 6px 34px rgba(60,20,40,.35)}
+#sub{font:500 40px/1 'Poppins';letter-spacing:.16em;margin-top:6px;opacity:.92}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+</head><body><canvas id="c"></canvas><div id="words"><div id="title"></div><div id="sub"></div></div>
+<script type="module">
+import { THREE, TALL, film, clamp, mix, span, soft, glide, land, spring, dice, drift, matte, shiny, metal, lit, mesh, group, pill, ball, rod, turned, pipe, cut, outline, paper, crowd } from '/craft/film.js';
+await fonts();
+const P = LOOK.props, $ = (id) => document.getElementById(id); $('title').textContent = P.title; $('sub').textContent = P.subtitle;
+const f = film({ fov: LOOK.fov(34, .66), passes: 36, lens: .10, focus: TALL ? 19.6 : 17.2, glow: .36, glowFrom: 1.35, reach: 5.2, vignette: .3, saturation: 1.06 }), { scene, light } = f;
+f.mirror([[[6, 8, 4], 9, 6, '#fff3df', 5], [[-8, 5, 3], 5, 9, '#cfe2ff', 2.2], [[0, 3, -9], 12, 4, '#ffd9b0', 1.6]], '#8fa3bd', '#5d4a44', .55);
+
+/* Sky */
+const dusk = { value: 0 };
+const dawn = new THREE.Mesh(new THREE.SphereGeometry(90, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, uniforms: { dusk }, vertexShader: 'varying vec4 s; void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); s=gl_Position; }',
+  fragmentShader: `varying vec4 s; uniform float dusk; vec3 k(float a,float b,float c){ return pow(vec3(a,b,c)/255.,vec3(2.2)); } float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+  void main(){ vec2 q=s.xy/s.w; float y=q.y*.5+.5; vec3 a=mix(k(255.,214.,170.),k(126.,196.,214.),smoothstep(.05,.95,y)), b=mix(k(232.,104.,96.),k(30.,26.,72.),smoothstep(-.05,.78,y)); vec3 c=mix(a,b,dusk);
+    vec2 g=q*vec2(${TALL ? '24.,42.' : '46.,26.'}), i=floor(g); float star=smoothstep(.10,.0,length(fract(g)-.5-(vec2(h(i),h(i+7.))-.5)*.7))*step(.80,h(i+3.)); c+=star*smoothstep(.5,.95,y)*smoothstep(.6,1.,dusk)*h(i+5.)*1.3; gl_FragColor=vec4(c,1.); }` }));
+dawn.frustumCulled = false; scene.add(dawn);
+
+/* Everything stands on one tile. Each part keeps the second in which it jumps into place. */
+const world = group([0, -2.1, 0], scene), parts = [];
+const part = (at, when, how = 'drop') => { const g = group(at, world); parts.push({ g, when, how, y: at[1] }); return g; };
+const wood = (c, r = 7) => new THREE.MeshStandardMaterial({ roughness: .72, envMapIntensity: .5, map: paper(256, 256, (x, w, h) => { const d = dice(r); x.fillStyle = c; x.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { x.globalAlpha = .05 + d() * .10; x.fillStyle = d() < .6 ? '#2a1408' : '#ffe2b8'; const y = d() * h; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(80, y + d() * 10 - 5, 170, y + d() * 10 - 5, w, y + d() * 6 - 3); x.lineTo(w, y + 1 + d() * 3); x.lineTo(0, y + 1 + d() * 3); x.fill(); } }) });
+const base = part([0, 0, 0], -1, 'rise');
+const stones = paper(1024, 1024, (x, w) => { const d = dice(4); x.fillStyle = '#8d6f58'; x.fillRect(0, 0, w, w); const n = 9, s = w / n; for (let j = 0; j < n; j++) for (let i = -1; i < n; i++) { const c = 186 + d() * 34; x.fillStyle = `rgb(${c + 14},${c - 14},${c - 48})`; x.beginPath(); x.roundRect(i * s + (j % 2) * s / 2 + 5, j * s + 5, s - 10, s - 10, 13); x.fill(); x.globalAlpha = .10; for (let q = 0; q < 26; q++) { x.fillStyle = d() < .5 ? '#fff' : '#3a2010'; x.fillRect(i * s + (j % 2) * s / 2 + 10 + d() * (s - 24), j * s + 10 + d() * (s - 24), 3 + d() * 8, 2 + d() * 4); } x.globalAlpha = 1; } });
+mesh(pill(6.3, .62, 6.3, .2), matte('#7a4c34'), [0, -.42, 0], base); mesh(pill(6.3, .22, 6.3, .1), matte('#c99a6b'), [0, -.12, 0], base);
+const top = mesh(new THREE.PlaneGeometry(6.02, 6.02), new THREE.MeshStandardMaterial({ map: stones, roughness: .86, envMapIntensity: .4 }), [0, .003, 0], base); top.rotation.x = -Math.PI / 2;
+const under = crowd(new THREE.DodecahedronGeometry(1, 0), matte('#6b4231', { flatShading: true }), 34, base), rock = dice(8);
+under.place((i, n) => { const a = i * 2.4, r = Math.sqrt(i / 34) * 2.7; n.position.set(Math.cos(a) * r, -.95 - (2.9 - r) * .42 * (.6 + rock() * .6), Math.sin(a) * r); n.rotation.set(rock() * 6, rock() * 6, 0); n.scale.setScalar(.42 + rock() * .45); });
+
+/* The stall */
+const stall = part([.15, 0, -.65], .35), oak = wood('#a5683b'), dark = wood('#6d4022', 9), teal = matte(P.paint, { roughness: .55 }), white = matte('#fff4e2'), brass = metal('#d9a441', { roughness: .3 }), steel = metal('#d5dade', { roughness: .24 });
+for (let i = 0; i < 9; i++) mesh(pill(.36, 1.02, .1, .03), teal, [-1.52 + i * .38, .62, .66], stall);
+for (const s of [-1, 1]) for (let i = 0; i < 4; i++) mesh(pill(.1, 1.02, .32, .03), teal, [s * 1.72, .62, .48 - i * .34], stall);
+for (let i = 0; i < 9; i++) { const d = mesh(new THREE.CircleGeometry(.105, 4), matte(i % 2 ? '#ffd25a' : '#fff4e2'), [-1.52 + i * .38, .66, .714], stall); d.scale.y = 1.5; }
+mesh(pill(3.72, .13, 1.62, .05), oak, [0, 1.2, -.02], stall); mesh(pill(3.6, .14, .14, .04), dark, [0, .1, .66], stall);
+for (const [x, z] of [[-1.68, .62], [1.68, .62], [-1.68, -.7], [1.68, -.7]]) mesh(pill(.12, 3.1, .12, .04), dark, [x, 1.55, z], stall);
+mesh(pill(3.4, 1.7, .07, .03), wood('#c08a57', 3), [0, 2.05, -.72], stall); mesh(pill(3.2, .08, .42, .03), dark, [0, 2.08, -.5], stall);
+
+const roof = part([.15, 2.98, -.65], .8), W1 = 3.9, slope = .36, strips = 11, red = matte(P.awning, { roughness: .7 });
+for (let i = 0; i < strips; i++) {
+  const w = W1 / strips, x = -W1 / 2 + w * (i + .5), m = i % 2 ? white : red, cloth = mesh(new THREE.BoxGeometry(w, .035, 2.05), m, [x, .28, .22], roof); cloth.rotation.x = slope;
+  const flap = mesh(cut(outline(Array.from({ length: 15 }, (_, k) => k < 2 ? [k ? w / 2 : -w / 2, .02] : [Math.cos((k - 2) / 12 * Math.PI) * w / 2, -.19 - Math.sin((k - 2) / 12 * Math.PI) * w * .42])), .03), m, [x, -.075, 1.185], roof); flap.name = 'flap';
+}
+mesh(pill(3.95, .1, .1, .04), dark, [0, .645, -.74], roof);
+const sign = part([.15, 3.72, .02], 1.25, 'pop'), board = paper(1024, 380, (x, w, h) => { x.fillStyle = '#16323a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#f7c65b'; x.lineWidth = 12; x.beginPath(); x.roundRect(44, 44, w - 88, h - 88, 30); x.stroke(); x.fillStyle = '#ffe9b8'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; let s = 250; x.font = `800 ${s}px Baloo`; s = Math.min(s, s * (w - 190) / x.measureText(P.sign).width); x.font = `800 ${s}px Baloo`; const m = x.measureText(P.sign); x.fillText(P.sign, w / 2, h / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); });
+mesh(pill(2.5, .95, .16, .07), dark, [0, 0, 0], sign); const face = mesh(new THREE.PlaneGeometry(2.36, .82), new THREE.MeshStandardMaterial({ map: board, roughness: .6, emissive: '#fff', emissiveMap: board, emissiveIntensity: 0 }), [0, 0, .083], sign);
+const warm = [], bulbs = []; const lamp = (at, into, r, when) => { const m = lit('#ffd48a', 1); const b = mesh(ball(r, 14), m, at, into); bulbs.push({ m, when }); return b; };
+for (let i = 0; i < 26; i++) { const k = i / 26 * 6.64, w = 2.42, h = .88; const [x, y] = k < w ? [k - w / 2, h / 2] : k < w + h ? [w / 2, h / 2 - (k - w)] : k < 2 * w + h ? [w / 2 - (k - w - h), -h / 2] : [-w / 2, -h / 2 + (k - 2 * w - h)]; lamp([x, y, .1], sign, .042, 3.25 + i * .018); }
+for (const x of [-.8, .8]) mesh(pill(.08, .75, .08, .03), dark, [x, -.62, -.06], sign);
+
+/* On the counter */
+const things = part([.15, 1.27, -.65], 1.05, 'pop'), glass = new THREE.MeshPhysicalMaterial({ color: '#eaf6f4', transparent: true, opacity: .26, roughness: .06, envMapIntensity: 2.2, depthWrite: false }), tea = matte('#b9652a', { roughness: .3 }), foam = matte('#d99a5d');
+const jar = (x, z, r, h, fillColor, lid, y = 0) => { const g = group([x, y, z], things); mesh(turned([[0, 0], [r, 0], [r, h * .82], [r * .82, h]], 32), glass, [0, 0, 0], g); mesh(rod(r * .9, r * .9, .09), matte(lid, { roughness: .45 }), [0, h + .04, 0], g); const d = dice(x * 100 + 50 | 0), n = 22, m = crowd(rod(r * .36, r * .36, .035, 14), matte(fillColor), n, g); m.place((i, o) => { const a = i * 2.4; o.position.set(Math.cos(a) * r * .5, .04 + i / n * h * .7, Math.sin(a) * r * .5); o.rotation.set(d() * .9 - .45, 0, d() * .9 - .45); }); };
+jar(-1.42, .28, .2, .52, '#d9984a', '#e8483a'); jar(-.98, .34, .17, .42, '#f1d08a', '#1e8c88'); jar(-1.36, -.5, .17, .4, '#7a3f1d', '#f7c65b', .84); jar(-.92, -.5, .17, .4, '#e9b765', '#e8483a', .84); jar(-.48, -.5, .17, .4, '#c9552f', '#1e8c88', .84); jar(1.3, -.5, .17, .4, '#d9984a', '#e8483a', .84);
+const stove = group([.98, 0, -.16], things); mesh(pill(.95, .26, .74, .06), matte('#39434a', { roughness: .4, metalness: .4 }), [0, .14, 0], stove); mesh(new THREE.TorusGeometry(.25, .028, 10, 32), steel, [0, .33, 0], stove).rotation.x = Math.PI / 2;
+for (const x of [-.26, .26]) { const k = mesh(rod(.055, .055, .05, 18), brass, [x, .15, .385], stove); k.rotation.x = Math.PI / 2; }
+const flame = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2; return mesh(new THREE.ConeGeometry(.03, .12, 8), lit('#4aa8ff', 3), [Math.cos(a) * .17, .31, Math.sin(a) * .17], stove); });
+const kettle = group([.98, .37, -.16], things), alu = metal('#e3e6e8', { roughness: .3 });
+mesh(turned([[0, 0], [.27, 0], [.33, .06], [.345, .2], [.29, .36], [.17, .44], [.15, .47], [0, .47]], 48), alu, [0, 0, 0], kettle); mesh(turned([[0, .09], [.03, .09], [.045, .05], [.03, .03], [.16, 0]], 28), alu, [0, .47, 0], kettle); mesh(pipe([[-.28, .12, 0], [-.42, .2, 0], [-.47, .36, 0], [-.58, .44, 0]], .045, 24), alu, [0, 0, 0], kettle); const grip = mesh(new THREE.TorusGeometry(.26, .028, 10, 40, Math.PI), matte('#3a2416'), [0, .4, 0], kettle); grip.scale.y = 1.15;
+const cups = [-.46, -.18, .1].map((x, i) => { const g = group([x, .02, .42], things); mesh(turned([[0, 0], [.082, 0], [.088, .02], [.112, .27], [.104, .27], [.08, .03]], 28), glass, [0, 0, 0], g).renderOrder = 2; const t = mesh(rod(.1, .078, 1, 24), tea, [0, 0, 0], g), s = mesh(rod(.101, .101, .014, 24), foam, [0, 0, 0], g); return { t, s, start: 3.75 + i * .52 }; });
+const stream = mesh(rod(.014, .02, 1, 10), matte('#c97a36', { roughness: .2 }), [0, 0, 0], things);
+mesh(pill(1.05, .03, .36, .015), steel, [-.18, .005, .42], things);
+
+/* Around it */
+const bench = part([-1.5, 0, 1.75], 1.45), plank = wood('#c98d55', 5); for (const z of [-.16, .02, .2]) mesh(pill(1.7, .07, .15, .025), plank, [0, .5, z], bench); for (const x of [-.65, .65]) { mesh(pill(.1, .48, .44, .03), dark, [x, .24, .02], bench); }
+bench.rotation.y = .28;
+const cat = part([-1.75, .54, 1.72], 2.1, 'pop'), fur = matte('#f0a24c'), cream = matte('#fff0da'); cat.rotation.y = .75;
+const body = mesh(ball(.2), fur, [0, .17, 0], cat); body.scale.set(.92, 1.05, 1.18); mesh(ball(.13), cream, [0, .15, .13], cat); const head = group([0, .43, .12], cat); mesh(ball(.155), fur, [0, 0, 0], head).scale.set(1.08, .95, 1); for (const s of [-1, 1]) { const e = mesh(new THREE.ConeGeometry(.055, .11, 4), fur, [s * .09, .145, 0], head); e.rotation.set(0, .8, -s * .25); mesh(ball(.019, 10), matte('#2a1710', { roughness: .2 }), [s * .058, .02, .143], head); mesh(ball(.05, 12), fur, [s * .09, .04, .19], cat).scale.set(1, .7, 1.4); } mesh(ball(.045, 14), cream, [0, -.035, .13], head).scale.set(1.3, .8, .8); mesh(ball(.016, 8), matte('#d9646a'), [0, -.012, .168], head);
+const tail = mesh(pipe([[0, .08, -.16], [.12, .06, -.32], [.32, .1, -.34], [.42, .24, -.28]], .042, 24), fur, [0, 0, 0], cat);
+const tree = part([-2.2, 0, -1.85], .6), bark = wood('#7b5236', 12); mesh(pipe([[0, 0, 0], [.06, .9, .02], [-.05, 1.9, .05], [.12, 2.8, 0]], .15, 24), bark, [0, 0, 0], tree); mesh(pipe([[-.02, 1.7, 0], [.4, 2.3, .15], [.75, 2.7, .3]], .075, 18), bark, [0, 0, 0], tree); mesh(pipe([[-.02, 1.9, 0], [-.4, 2.4, -.1], [-.6, 2.8, .1]], .07, 18), bark, [0, 0, 0], tree);
+const clumps = [[.05, 3.35, 0, .85], [.75, 2.95, .3, .62], [-.62, 3.02, .12, .62], [.1, 2.95, .55, .55], [.35, 3.75, -.1, .55], [-.35, 3.65, .1, .55]], seed = dice(21), leaf = new THREE.CircleGeometry(.115, 6); leaf.scale(.62, 1.25, 1);
+const leaves = crowd(leaf, matte('#fff', { side: THREE.DoubleSide, roughness: .6 }), 1900, tree), nest = Array.from({ length: 1900 }, (_, i) => { const c = clumps[i % clumps.length], u = seed() * 2 - 1, a = seed() * 6.283, r = c[3] * (.72 + .3 * seed()), s = Math.sqrt(1 - u * u); return { p: [c[0] + Math.cos(a) * s * r, c[1] + u * r * .82, c[2] + Math.sin(a) * s * r], a: [seed() * 6, seed() * 6, seed() * 6], s: .75 + seed() * .6 }; });
+leaves.paint(() => ['#5f9e3f', '#76b34a', '#4d8a3c', '#90c257'][seed() * 4 | 0]); for (const c of clumps) mesh(ball(c[3] * .72, 18), matte('#3f7434'), c.slice(0, 3), tree);
+const post = part([2.35, 0, 1.55], 1.15), iron = matte('#2d3a40', { roughness: .4, metalness: .5 }); mesh(rod(.12, .16, .2), iron, [0, .1, 0], post); mesh(rod(.045, .06, 3.1), iron, [0, 1.6, 0], post); mesh(pipe([[0, 3.1, 0], [0, 3.35, 0], [-.18, 3.48, .02], [-.4, 3.42, .04]], .035, 24), iron, [0, 0, 0], post); mesh(turned([[0, .16], [.05, .16], [.09, .1], [.2, 0], [.18, 0], [0, .1]], 28), iron, [-.42, 3.25, .04], post); lamp([-.42, 3.23, .04], post, .1, 3.05);
+const pots = part([2.05, 0, -.1], 1.75, 'pop'), mud = matte('#c1623a'); for (const [x, z, r] of [[0, 0, .3], [.42, .42, .22]]) { mesh(turned([[0, 0], [r * .62, 0], [r, r * 1.35], [r * 1.12, r * 1.35], [r * 1.12, r * 1.6], [r * .95, r * 1.6], [r * .9, r * 1.4], [0, r * 1.4]], 30), mud, [x, 0, z], pots); const g = crowd(new THREE.ConeGeometry(r * .16, r * 2, 5), matte('#6fae4d'), 16, pots); g.place((i, n) => { const a = i * 2.4, k = Math.sqrt(i / 16); n.position.set(x + Math.cos(a) * k * r * .7, r * 2.1, z + Math.sin(a) * k * r * .7); n.rotation.set(Math.sin(a) * k * .75, 0, -Math.cos(a) * k * .75); }); }
+/* A string of small lights from the tree over the awning to the lamp post */
+const chain = part([0, 0, 0], 1.9, 'none'), rope = [[-1.55, 3.05, -1.5], [.15, 3.0, 1.05], [1.93, 3.42, 1.59]].map((p) => new THREE.Vector3(...p)); const strung = []; for (let s = 0; s < 2; s++) for (let i = 0; i <= 11; i++) { if (s && !i) continue; const k = i / 11, p = rope[s].clone().lerp(rope[s + 1], k); p.y -= Math.sin(k * Math.PI) * .36; strung.push(p); }
+mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strung), 90, .011, 5), matte('#26221f'), [0, 0, 0], chain); strung.forEach((p, i) => i % 2 && lamp([p.x, p.y - .07, p.z], chain, .06, 3.45 + i * .035));
+for (const [at, power, when, far] of [[[-.75, 2.35, -.35], 6, 3.3, 6], [[1.93, 2.95, 1.7], 11, 3.05, 8], [[-.9, 2.2, 1.9], 6.5, 3.6, 7], [[.5, 3.3, 1.3], 2.2, 3.4, 5]]) { const l = new THREE.PointLight('#ffb45e', 0, far, 1.8); l.position.set(...at); world.add(l); warm.push({ l, power, when }); }
+
+/* Steam is a few soft puffs that always face the camera. */
+const puff = paper(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.5, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
+const steam = Array.from({ length: 26 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false, opacity: 0, color: '#fff3e2' })); s.renderOrder = 5; world.add(s); return s; });
+const tip = new THREE.Vector3(), lip = new THREE.Vector3();
+
+function move(t) {
+  const d = glide(t, 2.0, 3.7), on = (when) => { const k = t - when; return k < 0 ? 0 : k < .05 ? .7 : k < .10 ? .15 : clamp(.4 + k * 3); };
+  dusk.value = d; light.from = [mix(6, 9, d), mix(9, 2.2, glide(t, 1.7, 3.2)), mix(6, 5, d)]; light.power = mix(mix(2.7, 2.2, glide(t, 1.4, 2.6)), .22, glide(t, 2.7, 3.8)); light.color = new THREE.Color('#fff1d6').lerp(new THREE.Color('#ff8a4a'), glide(t, 1.6, 2.9)).lerp(new THREE.Color('#8fa4ff'), glide(t, 2.9, 3.8)); light.size = .07;
+  light.sky = new THREE.Color('#bfe0f2').lerp(new THREE.Color('#3b3f8f'), d); light.skyLow = new THREE.Color('#ffe0c0').lerp(new THREE.Color('#e0627a'), d); light.skyPower = mix(.92, .30, d); light.bounce = mix(.30, .10, d); scene.environmentIntensity = mix(.6, .22, d);
+  for (const p of parts) {
+    const k = t - p.when, s = spring(k, p.how === 'pop' ? 17 : 13, p.how === 'pop' ? 7.5 : 7);
+    if (p.how === 'none') p.g.visible = k > .12; else if (p.how === 'rise') p.g.position.y = p.y; else { p.g.visible = k > 0; if (p.how === 'pop') p.g.scale.setScalar(Math.max(.001, s)); else { p.g.position.y = p.y + (1 - land(clamp(k / .38), 2)) * 2.6; const q = 1 + Math.exp(-9 * Math.max(0, k - .34)) * -.16 * Math.sin(Math.max(0, k - .34) * 26); p.g.scale.set(1 + (1 - q) * .5, q * clamp(k / .16 + .2), 1 + (1 - q) * .5); } }
+  }
+  world.position.y = -2.1 + Math.sin(t * .9) * .05 - (1 - spring(t + .25, 9, 5)) * 1.4; world.rotation.y = mix(.62, -.02, soft(clamp(t / 6.5))) - Math.max(0, t - 6.5) * .02;
+  roof.children.forEach((m) => { if (m.name === 'flap') m.rotation.x = Math.sin(t * 2.1 + m.position.x * 1.3) * .10 - .04; });
+  leaves.place((i, n) => { const l = nest[i], w = Math.sin(t * 1.7 + l.p[0] * 2 + l.p[1]) * .03; n.position.set(l.p[0] + w, l.p[1], l.p[2] + w * .6); n.rotation.set(l.a[0] + w * 4, l.a[1], l.a[2]); n.scale.setScalar(l.s); });
+  bulbs.forEach(({ m, when }, i) => m.color.set('#ffc46b').multiplyScalar(.35 + on(when) * (4.6 + Math.sin(t * 5 + i * 1.7) * .5))); warm.forEach(({ l, power, when }) => l.intensity = on(when) * power); face.material.emissiveIntensity = on(3.25) * 1.05;
+  flame.forEach((m, i) => { m.scale.set(1, .8 + .35 * drift(t * 14 + i * 3, 2), 1); m.visible = t > 2; });
+  /* The kettle is lifted, tilts over each glass in turn and goes back to the fire. */
+  const up = glide(t, 3.15, 3.7) - glide(t, 5.45, 6.1), over = mix(-.46, .1, glide(t, 4.12, 4.32) * .5 + glide(t, 4.64, 4.84) * .5), tilt = (glide(t, 3.5, 3.78) - glide(t, 5.2, 5.5)) * .62;
+  kettle.position.set(mix(.98, over + .52, up), .37 + up * .74 + Math.sin(t * 3) * .01 * up, mix(-.16, .42, up)); kettle.rotation.z = tilt; kettle.updateMatrix(); tip.set(-.6, .45, 0).applyMatrix4(kettle.matrix);
+  const full = cups.map((c) => glide(t, c.start, c.start + .5)); cups.forEach((c, i) => { const h = Math.max(.001, full[i] * .2); c.t.scale.y = h; c.t.position.y = .02 + h / 2; c.s.position.y = .022 + h; c.t.visible = c.s.visible = full[i] > .01; });
+  const cup = t < 4.22 ? 0 : t < 4.74 ? 1 : 2, open = t > 3.72 && t < 5.32; stream.visible = open; if (open) { lip.set(tip.x - .015, .04 + full[cup] * .2, .44); const len = tip.y - lip.y, a = land(clamp((t - 3.72) / .12), 2), b = clamp((t - 5.2) / .12); stream.scale.set(1 + .15 * Math.sin(t * 40), Math.max(.01, len * (a - b)), 1); stream.position.set(tip.x - .01, tip.y - len * (a + b) / 2, .42); }
+  tail.rotation.y = Math.sin(t * 2.4) * .28; head.rotation.set(Math.sin(t * 1.3) * .05, glide(t, 3.2, 3.6) * -.5 + Math.sin(t * .8) * .1, 0);
+  steam.forEach((s, i) => { const cupSide = i < 15, j = cupSide ? i % 3 : 3, life = ((t * .42 + i * .377) % 1), start = cupSide ? cups[j].start + .3 : 2.2, x = cupSide ? cups[j].t.parent.position.x : kettle.position.x - .1, z = cupSide ? .42 : kettle.position.z; const y = (cupSide ? .3 : kettle.position.y + .5) + life * (cupSide ? .85 : 1.1); s.position.set(.15 + x + drift(t * .8 + life * 2 + i, 3) * .12 * life, 1.27 + y, -.65 + z); s.scale.setScalar(.14 + life * .42); s.material.opacity = Math.sin(life * Math.PI) * .42 * clamp((t - start) * 1.5); });
+  /* The camera comes closer while the chai is poured. */
+  const near = glide(t, 3.35, 4.3) - glide(t, 5.5, 6.5); f.set.focus = mix(TALL ? 19.6 : 17.4, TALL ? 13.2 : 12.6, near);
+  if (TALL) f.look([mix(0, .1, near), mix(3.9, 2.5, near), mix(20, 13.4, near)], [mix(0, -.05, near), mix(.75, .62, near), 0]); else f.look([mix(-1.0, -1.3, near), mix(3.3, 2.3, near), mix(18.6, 12.8, near)], [mix(-2.1, -1.75, near), mix(.35, .15, near), 0]);
+}
+window.draw = (t) => {
+  f.shoot(t, move); const a = glide(t, 1.5, 2.1), b = glide(t, 3.3, 3.9);
+  $('title').style.opacity = a; $('title').style.transform = `translateY(${(1 - a) * 40}px)`; $('sub').style.opacity = b * .92; $('title').style.textShadow = `0 6px 34px rgba(60,20,40,.35), 0 0 ${b * 60}px rgba(255,170,80,${b * .55})`;
+};
+</script></body></html>

@@ -1,0 +1,73 @@
+{
+ "retired": true,
+ "title": "Route through a 3D city",
+ "space": "3D",
+ "about": "A white city model. A route draws itself, a pin drops and a card counts the minutes.",
+ "duration": 4.0,
+ "props": {
+  "destination": {
+   "type": "text",
+   "default": "Iron Yard Gym",
+   "min": 1,
+   "max": 26,
+   "about": "On the card at the end"
+  },
+  "minutes": {
+   "type": "number",
+   "default": 9,
+   "min": 1,
+   "max": 999,
+   "about": "Travel time",
+   "whole": true
+  },
+  "distance": {
+   "type": "number",
+   "default": 2.8,
+   "min": 0.1,
+   "max": 9999,
+   "about": "Length of the route"
+  },
+  "unit": {
+   "type": "choice",
+   "default": "km",
+   "options": [
+    "km",
+    "mi"
+   ],
+   "about": "Unit of the distance"
+  },
+  "places": {
+   "type": "lines",
+   "default": [
+    "North Quay",
+    "Botanic Gardens",
+    "Market Hall",
+    "Elm Park",
+    "The Canal"
+   ],
+   "min": 5,
+   "max": 5,
+   "length": 18,
+   "about": "Five small names on the map. An empty one is hidden"
+  },
+  "accent": {
+   "type": "color",
+   "default": "#2f7cf6",
+   "about": "The route"
+  },
+  "seed": {
+   "type": "number",
+   "default": 7,
+   "min": 0,
+   "max": 9999,
+   "about": "Another number gives another city",
+   "whole": true
+  }
+ },
+ "source": {
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "author": "Artem Novitckii",
+  "path": "skills/map-route"
+ }
+}

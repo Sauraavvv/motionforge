@@ -1,0 +1,15 @@
+{
+ "title": "Vegetable soap opera",
+ "space": "3D",
+ "about": "A love story in ten seconds, played by vegetables with faces. Two fall in love, a jealous third bursts in with lightning and three hard zooms, and it ends with a wedding. Choose the cast and write what they say.",
+ "duration": 10.5,
+ "endless": true,
+ "props": {
+  "hero": {"type": "choice", "default": "aloo", "options": ["aloo", "bhindi", "baingan", "tamatar", "mirch", "gajar", "pyaz"], "about": "The one in love, with a mustache"},
+  "love": {"type": "choice", "default": "bhindi", "options": ["aloo", "bhindi", "baingan", "tamatar", "mirch", "gajar", "pyaz"], "about": "The one who is loved, with long lashes"},
+  "rival": {"type": "choice", "default": "baingan", "options": ["aloo", "bhindi", "baingan", "tamatar", "mirch", "gajar", "pyaz"], "about": "The jealous one"},
+  "title": {"type": "text", "default": "Aloo weds Bhindi", "min": 0, "max": 26, "about": "Title at the start"},
+  "lines": {"type": "lines", "default": ["Bhindi ji, aap bahut crispy ho!", "Chhodiye na, sab dekh rahe hain!", "Yeh shaadi nahi ho sakti!", "Main Bhindi ke bina adhoora hoon!", "Shaadi mubarak ho!"], "min": 5, "max": 5, "length": 44, "about": "What the hero, the love, the rival and the hero say, and the last line at the wedding"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

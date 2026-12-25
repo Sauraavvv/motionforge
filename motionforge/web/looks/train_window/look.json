@@ -1,0 +1,14 @@
+{
+ "title": "Window seat",
+ "space": "3D",
+ "about": "One train window that never moves, and a whole country behind it. Rice fields at dawn, a fort in the desert, hills in the rain and a city at night follow each other through short tunnels while the chai trembles on the table.",
+ "duration": 8,
+ "endless": true,
+ "props": {
+  "title": {"type": "text", "default": "घर की ओर", "min": 0, "max": 18, "about": "Words above the window at the end"},
+  "subtitle": {"type": "text", "default": "the long way home", "min": 0, "max": 32, "about": "Small line under them"},
+  "journey": {"type": "choices", "default": ["fields", "desert", "hills", "city"], "options": ["fields", "desert", "hills", "city"], "min": 1, "max": 5, "about": "What passes by, in this order"},
+  "paint": {"type": "color", "default": "#2E7F8C", "about": "Paint of the carriage"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

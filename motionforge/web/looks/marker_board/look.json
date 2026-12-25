@@ -1,0 +1,87 @@
+{
+ "title": "Drawn on a whiteboard",
+ "space": "2D",
+ "about": "A hand-drawn explainer. A marker writes the title, then draws two to four doodles with captions and arrows between them. The lines keep trembling a little, as in real drawn animation.",
+ "duration": 6,
+ "endless": true,
+ "props": {
+  "title": {
+   "type": "text",
+   "default": "How an idea becomes a business",
+   "min": 0,
+   "max": 44,
+   "about": "Written first, at the top"
+  },
+  "steps": {
+   "type": "lines",
+   "default": [
+    "Get an idea",
+    "Build it",
+    "Tell people",
+    "Earn"
+   ],
+   "min": 2,
+   "max": 4,
+   "length": 20,
+   "about": "A caption under each doodle"
+  },
+  "doodles": {
+   "type": "choices",
+   "default": [
+    "bulb",
+    "laptop",
+    "megaphone",
+    "coins"
+   ],
+   "options": [
+    "bulb",
+    "laptop",
+    "megaphone",
+    "coins",
+    "person",
+    "phone",
+    "rocket",
+    "clock",
+    "chart",
+    "heart",
+    "star",
+    "question",
+    "house",
+    "book",
+    "cart",
+    "globe"
+   ],
+   "min": 2,
+   "max": 4,
+   "about": "One drawing for each caption, in the same order"
+  },
+  "marker": {
+   "type": "color",
+   "default": "#E4572E",
+   "about": "The second marker, for shading, arrows and the underline"
+  },
+  "board": {
+   "type": "choice",
+   "default": "white",
+   "options": [
+    "white",
+    "chalk",
+    "kraft"
+   ],
+   "about": "White board, green chalkboard or brown paper"
+  },
+  "seconds": {
+   "type": "number",
+   "default": 6,
+   "min": 4,
+   "max": 30,
+   "about": "Time until everything has appeared. Match it to the voice"
+  }
+ },
+ "source": {
+  "repository": "",
+  "license": "MIT",
+  "author": "MotionForge",
+  "path": ""
+ }
+}

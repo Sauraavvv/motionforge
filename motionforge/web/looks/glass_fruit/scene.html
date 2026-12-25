@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/base.css"><script src="/base.js"></script>
+<style>
+@font-face{font-family:'Newsreader';font-weight:500;src:url(/fonts/Newsreader-500-normal.woff2) format('woff2')}
+#c{position:absolute;inset:0;width:100vw;height:100vh}
+#n{position:absolute;left:0;right:0;top:330px;text-align:center;font:500 104px/1 'Newsreader';color:#fff;letter-spacing:-.01em;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+.wide #n{top:90px}
+</style>
+</head><body><canvas id="c"></canvas><div id="n"></div>
+<script type="module">
+import { W, H, TALL, clamp, mix, span, soft, glide, land, spring, dice } from '/craft/moves.js';
+await fonts();
+/* No triangles here. For every point of the picture a ray walks through a formula of the scene, bends when it enters the glass, loses color on
+   its way through and bends again when it leaves. Cutting is one more formula. */
+const P = LOOK.props, E = P.each, N = P.fruits.length, label = document.getElementById('n'), canvas = document.getElementById('c'); canvas.width = W; canvas.height = H;
+const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true, alpha: false }); if (!gl.getExtension('EXT_color_buffer_float')) throw Error('This graphics card cannot add up pictures');
+const KIND = { mango: 0, strawberry: 1, orange: 2, apple: 3, lime: 4, plum: 5 }, BOARD = { slate: 0, marble: 1, wood: 2 }[P.board];
+const head = `#version 300 es
+precision highp float; out vec4 o; uniform vec2 size,jit; uniform vec3 eye,aim; uniform float fov,kind,time,seed; uniform vec4 lean; uniform vec3 knife; uniform float far; uniform float rise;
+#define BOARD ${BOARD}
+float h1(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float smin(float a,float b,float k){ float h=clamp(.5+.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }
+mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
+/* The body of a fruit around the origin, about one unit in radius. Its long side lies along x, so that the knife cuts across it. */
+float body(vec3 p){
+  if(kind<.5){ p.xy=rot(.10)*p.xy; float b=1.+.16*p.x; vec3 q=p/vec3(1.38,.92*b,.90*b); q.y+=.10*q.x*q.x; return (length(q)-1.)*.80; }
+  if(kind<1.5){ float x=p.x; float r=.93*sqrt(max(0.,1.-pow(clamp((x-.12)/1.26,-1.,1.),2.)))*mix(1.10,.62,smoothstep(-.9,1.35,x)); float a=atan(p.z,p.y); vec2 g=vec2(x*5.2,a*2.2+floor(x*5.2)*.5); vec2 f=fract(g)-.5; float d=length(p.yz)-r; float e=length(vec2(d*.8,max(0.,abs(x-.12)-1.2))); d=max(d*.72,abs(x-.12)-1.24); return d+.035*smoothstep(.34,.0,length(f*vec2(.8,1.1)))*smoothstep(1.2,.9,abs(x-.12)); }
+  if(kind<2.5||(kind>3.5&&kind<4.5)){ bool l=kind>3.; vec3 q=p; if(l){ q.x*=.86; float t=smoothstep(.95,1.35,abs(p.x)); q.yz*=1.+t*.3; } return (length(q)-1.02)*(l?.86:1.)+.010*n3(p*17.)-.005; }
+  if(kind<3.5){ float a=length(p.yz),x=p.x; vec2 q=vec2(a-.44,x*.92); float d=length(q)-.62; d=smin(d,length(vec2(a,x+.05))-.72,.12); return (d+.05*smoothstep(.0,1.,-x))*.9; }
+  float a=length(p.yz); return (length(p/vec3(1.02,.98,.98))-1.)*.96+.05*smoothstep(.16,.0,abs(p.z))*smoothstep(-.2,.9,p.y);
+}
+/* Up to four slices. lean holds how far each has tipped over, cut by cut, from the right. */
+const float X0=.78,DX=.56;
+float slab(vec3 p,int i,out vec3 q){
+  float hi=i==0?9.:X0-float(i-1)*DX, lo=i==3?-9.:X0-float(i)*DX, a=i==3?0.:(i==0?lean.x:i==1?lean.y:lean.z); q=p;
+  if(a>0.){ vec2 foot=vec2(lo+.10,-1.); float go=a*(.40-.08*float(i))+a*.14*float(2-i); q.x-=go; q.xy-=foot; q.xy=rot(-a*(1.12-.10*float(i)))*q.xy; q.xy+=foot; }
+  float g=.012; float d=body(q); d=max(d,q.x-hi+g*step(-8.,-hi)); d=max(d,lo+g*step(-8.,lo)-q.x); return d;
+}
+float part; vec3 inp; bool whole;
+float fruit(vec3 p){ if(whole){ inp=p; return body(p); } float d=1e3; for(int i=0;i<4;i++){ vec3 q; float e=slab(p,i,q); if(e<d){ d=e; part=float(i); inp=q; } } return d; }
+float blade(vec3 p){ p-=knife; float thin=mix(.004,.030,smoothstep(0.,.9,p.y)); float d=max(abs(p.x)-thin,max(-p.y,p.y-1.35)); d=max(d,abs(p.z-.35)-2.6); d=max(d,-(p.z+2.25)*.75+(-p.y+0.)*.8); return d*.8; }
+float grip(vec3 p){ p-=knife; vec3 q=p-vec3(0.,.86,3.75); q=abs(q)-vec3(.10,.24,1.0); return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-.07; }
+vec3 room(vec3 d){ /* what is around: a dim room with three soft windows */
+  vec3 c=mix(vec3(.16,.15,.18),vec3(.62,.66,.74),smoothstep(-.3,1.,d.y)); vec3 a=normalize(vec3(-.55,.62,.42)); vec3 u=normalize(cross(a,vec3(0,1,0))),v=cross(u,a); float k=dot(d,a); vec2 q=vec2(dot(d,u),dot(d,v))/max(k,.05); float w=smoothstep(.62,.52,abs(q.x))*smoothstep(.46,.38,abs(q.y))*step(0.,k); w*=1.-.75*smoothstep(.03,.015,abs(q.x))-.0; c+=w*vec3(6.4,6.0,5.4);
+  a=normalize(vec3(.85,.30,-.20)); u=normalize(cross(a,vec3(0,1,0))); v=cross(u,a); k=dot(d,a); q=vec2(dot(d,u),dot(d,v))/max(k,.05); c+=smoothstep(.24,.12,abs(q.x))*smoothstep(1.0,.7,abs(q.y))*step(0.,k)*vec3(2.6,3.2,4.4);
+  a=normalize(vec3(.1,.25,-1.)); k=dot(d,a); c+=smoothstep(.55,1.,k)*vec3(1.7,1.35,1.0); return c; }
+vec3 ground(vec3 p){
+  #if BOARD==1
+  float v=abs(n3(p*1.1+3.*n3(p*.7))-.5); vec3 c=mix(vec3(.30,.29,.30),vec3(.52,.51,.50),smoothstep(.0,.13,v)); return c*(.94+.1*n3(p*9.));
+  #elif BOARD==2
+  float w=n3(vec3(p.x*.55,p.z*7.,2.))+.5*n3(vec3(p.x*1.2,p.z*22.,5.)); return mix(vec3(.30,.13,.055),vec3(.58,.31,.14),w*.72);
+  #else
+  float n=n3(p*3.)*.5+n3(p*11.)*.3+n3(p*37.)*.2; return mix(vec3(.020,.026,.036),vec3(.070,.082,.105),n)+.03*step(.93,n3(p*46.)); 
+  #endif
+}
+vec3 skin(){ return kind<.5?vec3(1.,.50,.03):kind<1.5?vec3(1.,.055,.075):kind<2.5?vec3(1.,.33,.01):kind<3.5?vec3(.62,.93,.10):kind<4.5?vec3(.20,.80,.06):vec3(.42,.07,.72); }
+/* How much color is lost on one unit of way, and what floats in the middle: a stone, seeds, segments */
+vec3 loss(vec3 q){ vec3 c=skin(); vec3 a=-log(clamp(c,.012,.985))*.95; float r=length(q.yz);
+  if(kind<.5){ float s=length(q/vec3(.92,.42,.24)); a+=vec3(.25,.9,2.2)*smoothstep(1.05,.85,s); }
+  else if(kind<1.5){ a*=mix(.32,1.25,smoothstep(.10,.55,r)); }
+  else if(kind<2.5||(kind>3.5&&kind<4.5)){ float g=abs(fract(atan(q.z,q.y)/6.28318*10.)-.5)*2.; float wall=smoothstep(.86,.98,g)*smoothstep(.12,.2,r); a*=mix(1.,.12,max(wall,max(smoothstep(.16,.08,r),smoothstep(.80,.88,length(q))*smoothstep(.98,.92,length(q))))); }
+  else if(kind<3.5){ float s=length((abs(q.yz)-vec2(.14,.0))*vec2(1.,1.6)); a+=vec3(1.6,2.2,2.4)*smoothstep(.10,.06,length(vec3(q.x*.55,abs(q.y)-.15,q.z*1.3))); }
+  else { a+=vec3(.7,.9,.3)*smoothstep(.42,.34,length(q/vec3(1.1,.8,.6))); } return a; }
+vec3 wallColor(){ return (vec3(.055,.045,.075)+.10*skin().zxy*vec3(.5,.6,.9))*(BOARD==0?.42:.7); }
+float shade(vec3 p){ /* light that reaches the board, softly shadowed and tinted by the glass */ vec3 l=normalize(vec3(-.55,.95,.42)); float t=.03,k=1.; for(int i=0;i<16;i++){ float d=fruit(p+l*t); k=min(k,7.*d/t); t+=clamp(d,.05,.35); if(k<.01||t>4.) break; } return clamp(k,0.,1.); }
+vec3 floorColor(vec3 p,vec3 d){ vec3 c=ground(p); float s=shade(p+vec3(0,.004,0)); vec3 l=normalize(vec3(-.55,.95,.42)); float occ=clamp(fruit(p+vec3(0,.28,0))/.28,0.,1.); vec3 tint=skin();
+  /* Glass throws a bright spot into its own shadow. */ vec2 q=p.xz-vec2(.62,-.50); float spot=(1.-s)*exp(-dot(q,q)*1.3)*(.7+.9*pow(n3(vec3(p.xz*5.,seed*0.+kind)),2.)); float cone=exp(-pow(length(p.xz-vec2(.4,.2))*.30,2.)); vec3 lit=(vec3(2.1,1.9,1.6)*mix(.10,1.,s)*cone+vec3(.34,.37,.46)*mix(.35,1.,occ)*(.4+.6*cone))*(BOARD==0?.72:1.)+tint*tint*(1.-s)*2.4+tint*spot*7.; vec3 r=reflect(d,vec3(0,1,0)); float f=.05+.55*pow(1.-max(0.,-d.y),5.); vec3 m=vec3(0.); 
+  #if BOARD==1
+  f+=.05;
+  #endif
+  float t=.05; bool hit=false; for(int i=0;i<26;i++){ float e=fruit(p+r*t); if(e<.004){ hit=true; break; } t+=e; if(t>3.) break; } m=min(room(r),vec3(3.)); if(hit) m=m*.55+tint*(tint*2.2+.2)*exp(-t*.7); c=c*lit+m*f*.8; float far=length(p.xz); return mix(c,wallColor()*1.9,smoothstep(2.2,8.5,far)); }
+vec3 normalAt(vec3 p){ const vec2 e=vec2(.0022,-.0022); return normalize(e.xyy*fruit(p+e.xyy)+e.yyx*fruit(p+e.yyx)+e.yxy*fruit(p+e.yxy)+e.xxx*fruit(p+e.xxx)); }
+vec3 outside(vec3 p,vec3 d){ /* what a ray sees after the glass */ if(d.y<-.001){ float t=(p.y+1.)/-d.y; vec3 q=p+d*t; if(t>0.&&length(q.xz)<14.){ vec3 c=ground(q); float s=clamp(length(q.xz)*.55-.25,.15,1.); return c*(vec3(1.9,1.8,1.6)*s+.3)+skin()*skin()*.35*(1.-s); } } return room(d); }
+vec3 glass(vec3 p,vec3 d,vec3 n){
+  float cosi=-dot(d,n),fr=.045+.955*pow(1.-clamp(cosi,0.,1.),5.); vec3 r=reflect(d,n),spec=(r.y<0.?outside(p+n*.01,r)*.5:room(r)); vec3 dir=refract(d,n,1./1.38),q=p-n*.012,way=vec3(0.),sum=vec3(0.); float left=1.;
+  for(int b=0;b<4;b++){ float t=0.; vec3 a=vec3(0.); for(int i=0;i<44;i++){ float e=-fruit(q+dir*t); float s=max(e,.018); if(e<.0015&&t>.02) break; a+=loss(inp)*s; t+=s; if(t>5.) break; } way+=a; vec3 at=q+dir*t,m=-normalAt(at); vec3 out1=refract(dir,m,1.38); float c=-dot(dir,m),f=dot(out1,out1)<.01?1.:.045+.955*pow(1.-clamp(c,0.,1.),5.); if(f<1.){ vec3 go=at-m*.02; vec3 seen=outside(go,out1); sum+=left*(1.-f)*exp(-way)*seen; } left*=f; if(left<.03) break; dir=reflect(dir,m); q=at+m*.012; } sum+=left*exp(-way)*.4;
+  /* a little light that is caught inside */ vec3 l=normalize(vec3(-.55,.95,.42)); sum+=skin()*(.10+.16*pow(max(0.,dot(n,l)),1.5)); return mix(sum,spec,fr); }
+void main(){
+  whole=lean.w<.5; vec2 uv=(gl_FragCoord.xy+jit-.5*size)/size.y; vec3 f=normalize(aim-eye),u=normalize(cross(f,vec3(0,1,0))),v=cross(u,f); vec3 d=normalize(f+(uv.x*u+uv.y*v)*fov);
+  vec3 lens=vec3(0.); float a=seed*2.39996,r=sqrt(fract(seed*.618))*.035; vec3 focus=eye+d*(length(aim-eye)*.94/dot(d,f)); vec3 e0=eye+(u*cos(a)+v*sin(a))*r; d=normalize(focus-e0);
+  vec3 lift=vec3(0.,rise,0.); float t=.0; int hit=0; for(int i=0;i<110;i++){ vec3 p=e0+d*t; float a1=fruit(p-lift),b=blade(p),g=grip(p),y=p.y+1.; float m=min(min(a1,y),min(b,g)); if(m<.0012*t*.4+.0005){ hit=m==a1?1:m==y?2:m==b?3:4; break; } t+=m; if(t>26.) break; }
+  vec3 p=e0+d*t,c=wallColor()*(1.+.9*exp(-5.*max(0.,d.y))); if(hit==1){ vec3 n=normalAt(p-lift); c=glass(p-lift,d,n); } else if(hit==2) c=floorColor(p-lift*step(3.,rise)*0.,d); else if(hit==3){ vec3 q=p-knife,n=vec3(sign(q.x),.02,0.); n=normalize(n); vec3 r1=reflect(d,n); r1.y+=.05*(n3(vec3(q.y*90.,q.z*2.,1.))-.5); float edge=smoothstep(.16,.13,q.y); c=min(room(normalize(r1)),vec3(1.9))*mix(vec3(.34,.37,.43),vec3(.80,.82,.86),edge)*mix(.75,1.15,smoothstep(1.3,.1,q.y))+.03; c+=.25*smoothstep(.02,.0,abs(q.y-.15)); } else if(hit==4){ vec3 q=p-knife-vec3(0.,.86,3.75); c=vec3(.05,.03,.022)*(1.+2.*max(0.,dot(normalize(vec3(q.x*6.,q.y*3.,0.)),normalize(vec3(-.5,.8,.4)))))+.02; }
+  o=vec4(min(c,vec3(14.)),1.);
+}`;
+const show = `#version 300 es
+precision highp float; out vec4 o; uniform sampler2D a; uniform vec2 size; uniform float n,shot,fade; float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+void main(){ vec2 v=gl_FragCoord.xy/size; vec3 c=texture(a,v).rgb/n; vec3 g=vec3(0.); for(int i=0;i<24;i++){ float r=sqrt((float(i)+.5)/24.)*.055,k=float(i)*2.39996; vec3 s=texture(a,v+vec2(cos(k),sin(k)*size.x/size.y)*r).rgb/n; g+=max(s-1.1,0.); } c+=min(g/24.,vec3(3.))*.32; vec2 q=(v-.5)*2.; c*=1.-.20*dot(q,q)*.7; c*=1.04; float m=max(c.r,max(c.g,c.b)); if(m>.70){ float e=1.-.09/(m-.40); c*=e/m; c=mix(c,vec3(e),1.-1./(.14*(m-e)+1.)); }
+  c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c)); c+=(h(gl_FragCoord.xy+shot*17.3)-.5)*.018; o=vec4(c*fade,1.); }`;
+const program = (code) => { const p = gl.createProgram(); for (const [kind, text] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(p,0.,1.); }'], [gl.FRAGMENT_SHADER, code]]) { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s).slice(0, 300)); gl.attachShader(p, s); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p).slice(0, 300)); const at = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; at[n] = gl.getUniformLocation(p, n); } return { p, at }; };
+const cast = program(head), print = program(show); gl.bindVertexArray(gl.createVertexArray()); const tex = gl.createTexture(), buf = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, W, H); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.bindFramebuffer(gl.FRAMEBUFFER, buf); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+const X0 = .78, DX = .56, CUTS = [.62, 1.14, 1.66].map((s) => s * Math.min(1.25, E / 3)), rad = (b, i) => { let f = 1, r = 0; for (i++; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; };
+function state(t) {
+  const n = Math.min(N - 1, Math.floor(t / E + 1e-6)), s = t - n * E; let kx = X0, ky = 1.7, kz = 0; const lean = [0, 0, 0];
+  /* Down slowly at first, then all at once, a click on the board, up, and over to the next place */
+  CUTS.forEach((c, i) => { const x = X0 - i * DX, a = c - .30, b = c, e = c + .22; if (s > a - .2) kx = mix(i ? X0 - (i - 1) * DX : x, x, glide(s, a - .16, a)); if (s >= a && s < b) { const k = (s - a) / (b - a); ky = mix(1.7, -1.0, k * k * (1.6 - .6 * k)); kz = mix(-.5, .35, k); } else if (s >= b && s < e) { ky = mix(-1.0, 1.7, soft((s - b) / (e - b))); kz = .35 * (1 - (s - b) / (e - b)); } const q = s - c - .06; lean[i] = q <= 0 ? 0 : clamp(q < .34 ? (q / .34) ** 2.2 : 1 - Math.exp(-(q - .34) * 9) * Math.abs(Math.sin((q - .34) * 15)) * .10, 0, 1); });
+  const out = n < N - 1 ? glide(s, E - .34, E - .02) : 0, come = land(clamp((s + .06) / .24), 2); if (s > CUTS[2] + .2) ky = mix(1.7, 6.5, glide(s, CUTS[2] + .2, CUTS[2] + .7)); if (s < CUTS[0] - .3) ky = mix(5.5, 1.7, glide(s, 0, CUTS[0] - .32));
+  return { n, s, knife: [kx, ky, kz], lean, cut: s >= CUTS[0] - .2 ? 1 : 0, rise: (1 - come) * 4.2, out, come };
+}
+window.draw = (t) => {
+  t = Math.min(t, N * E - 1e-4); const PASS = 14, mid = state(t); gl.bindFramebuffer(gl.FRAMEBUFFER, buf); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(cast.p); const u = cast.at, set = (n, k, ...v) => u[n] && gl['uniform' + k](u[n], ...v);
+  for (let i = 0; i < PASS; i++) {
+    let w = clamp(t + ((i + .5) / PASS - .5) * .5 / 24, mid.n * E, (mid.n + 1) * E - 1e-4); const q = state(w), turn = -.50 + Math.sin(w * .55) * .10 + q.s * .035, near = (TALL ? 7.3 : 7.6) - q.s * .18, high = 2.9 - q.s * .10;
+    set('size', '2f', W, H); set('jit', '2f', rad(2, i) - .5, rad(3, i) - .5); set('eye', '3f', Math.sin(turn) * near + .3, high, Math.cos(turn) * near); set('aim', '3f', TALL ? .42 : .3, TALL ? -.18 : -.25, 0); set('fov', '1f', TALL ? .92 : .56); set('kind', '1f', KIND[P.fruits[q.n]]); set('time', '1f', w); set('seed', '1f', i); set('lean', '4f', ...q.lean, q.cut); set('knife', '3f', ...q.knife); set('rise', '1f', q.rise); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(print.p); gl.uniform2f(print.at.size, W, H); gl.uniform1f(print.at.n, PASS); gl.uniform1f(print.at.shot, Math.round(t * 24) % 97); gl.uniform1f(print.at.fade, 1 - mid.out); gl.drawArrays(gl.TRIANGLES, 0, 3); const bad = gl.getError(); if (bad) throw Error('The graphics card refused the picture: ' + bad);
+  label.textContent = P.names[mid.n] ?? ''; label.style.opacity = glide(mid.s, .15, .5) * (1 - mid.out);
+};
+</script></body></html>

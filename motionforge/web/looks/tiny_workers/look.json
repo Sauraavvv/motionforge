@@ -1,0 +1,16 @@
+{
+ "title": "Tiny workers, giant food",
+ "space": "3D",
+ "about": "Builders the size of a thumb put a giant snack together like a house. Cranes lower the parts, rollers spread the chutney, a foreman waves it in, and the last piece lands with a bounce. Seen close, with everything far away melting into a blur.",
+ "duration": 9,
+ "endless": true,
+ "props": {
+  "food": {"type": "choice", "default": "vada_pav", "options": ["vada_pav", "burger"], "about": "What is built"},
+  "title": {"type": "text", "default": "Vada pav nirman kaarya", "min": 0, "max": 30, "about": "Line at the start"},
+  "end": {"type": "text", "default": "Garam hai, le jao!", "min": 0, "max": 26, "about": "Line when it is done"},
+  "sign": {"type": "text", "default": "KAAM CHALU HAI", "min": 0, "max": 18, "about": "Words on the building sign"},
+  "helmets": {"type": "color", "default": "#FFC21F", "about": "Color of the helmets"},
+  "back": {"type": "color", "default": "#8FD0C8", "about": "Color of the kitchen wall"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

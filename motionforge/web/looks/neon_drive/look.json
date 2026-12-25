@@ -1,0 +1,46 @@
+{
+ "title": "Neon night drive",
+ "space": "3D",
+ "about": "Retro eighties glow. The camera flies over a shining grid between wire mountains toward a striped sun, and a neon sign flickers on.",
+ "duration": 5,
+ "endless": true,
+ "props": {
+  "title": {
+   "type": "text",
+   "default": "NIGHT DRIVE",
+   "min": 0,
+   "max": 22,
+   "about": "Neon sign"
+  },
+  "subtitle": {
+   "type": "text",
+   "default": "new mix every friday",
+   "min": 0,
+   "max": 34,
+   "about": "Small line under it"
+  },
+  "glow": {
+   "type": "color",
+   "default": "#FF2E9A",
+   "about": "Sign, horizon and the lower half of the sun"
+  },
+  "grid": {
+   "type": "color",
+   "default": "#27E0FF",
+   "about": "Grid and mountains"
+  },
+  "speed": {
+   "type": "number",
+   "default": 1,
+   "min": 0,
+   "max": 3,
+   "about": "How fast the ground passes"
+  }
+ },
+ "source": {
+  "repository": "",
+  "license": "MIT",
+  "author": "MotionForge",
+  "path": ""
+ }
+}

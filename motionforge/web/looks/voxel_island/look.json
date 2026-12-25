@@ -1,0 +1,13 @@
+{
+ "title": "Voxel island",
+ "space": "3D",
+ "about": "An island rises out of a blocky sea, trees and houses build themselves, a train runs along the shore, and at night the windows light up under fireworks.",
+ "duration": 7.5,
+ "endless": true,
+ "props": {
+  "lines": {"type": "lines", "default": ["block by block", "a new world"], "min": 1, "max": 2, "length": 18, "about": "Words by day, then words by night"},
+  "roofs": {"type": "color", "default": "#F2553D", "about": "Roofs of the houses"},
+  "seed": {"type": "number", "default": 4, "min": 1, "max": 99, "whole": true, "about": "Another number makes another coast"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

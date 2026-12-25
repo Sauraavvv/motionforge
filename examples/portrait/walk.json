@@ -1,0 +1,11 @@
+[
+  {"op":"set_actions","node":"pip","actions":[{"clip":"walk","start":0,"end":58,"distance":1.2},{"clip":"turn","start":59,"end":75,"to":8},{"clip":"wave","start":78,"end":124}]},
+  {"op":"set","node":"pip","property":"x","value":-150},
+  {"op":"set","node":"pip","property":"y","value":690},
+  {"op":"set","node":"pip","property":"distance","value":6.6},
+  {"op":"set","node":"name","property":"align","value":"center"},
+  {"op":"set","node":"name","property":"size","value":92},
+  {"op":"set","node":"name","property":"x","value":360},
+  {"op":"set","node":"name","property":"y","value":285},
+  {"op":"set","node":"name","property":"opacity","value":[{"frame":74,"value":0},{"frame":90,"value":1}]}
+]

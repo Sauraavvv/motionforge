@@ -1,0 +1,15 @@
+{
+ "title": "Toy globe",
+ "space": "3D",
+ "about": "A glossy toy globe with small tiles for land. Little planes take off from one city, draw arcs over the seas and land in others, where pins pop up with their names.",
+ "duration": 7.5,
+ "endless": true,
+ "props": {
+  "title": {"type": "text", "default": "Made in India, sent everywhere", "min": 0, "max": 32, "about": "Words above the globe"},
+  "home": {"type": "choice", "default": "Mumbai", "options": ["Amsterdam", "Bangkok", "Beijing", "Bengaluru", "Berlin", "Buenos Aires", "Cairo", "Cape Town", "Chennai", "Colombo", "Delhi", "Dhaka", "Dubai", "Hong Kong", "Istanbul", "Jakarta", "Johannesburg", "Kathmandu", "Kolkata", "Lagos", "London", "Los Angeles", "Madrid", "Melbourne", "Mexico City", "Moscow", "Mumbai", "Nairobi", "New York", "Paris", "Riyadh", "Rome", "San Francisco", "Sao Paulo", "Seoul", "Singapore", "Sydney", "Tokyo", "Toronto"], "about": "City where every plane starts"},
+  "cities": {"type": "choices", "default": ["Dubai", "Nairobi", "London", "Singapore", "Tokyo", "Sydney"], "min": 1, "max": 7, "options": ["Amsterdam", "Bangkok", "Beijing", "Bengaluru", "Berlin", "Buenos Aires", "Cairo", "Cape Town", "Chennai", "Colombo", "Delhi", "Dhaka", "Dubai", "Hong Kong", "Istanbul", "Jakarta", "Johannesburg", "Kathmandu", "Kolkata", "Lagos", "London", "Los Angeles", "Madrid", "Melbourne", "Mexico City", "Moscow", "Mumbai", "Nairobi", "New York", "Paris", "Riyadh", "Rome", "San Francisco", "Sao Paulo", "Seoul", "Singapore", "Sydney", "Tokyo", "Toronto"], "about": "Cities they fly to, in this order"},
+  "ocean": {"type": "color", "default": "#2F7DF0", "about": "Sea"},
+  "accent": {"type": "color", "default": "#FF5A3C", "about": "Pins and arcs"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

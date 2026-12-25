@@ -1,0 +1,13 @@
+{
+ "title": "Rangoli of sand",
+ "space": "3D",
+ "about": "A hundred thousand grains of colored powder rain onto a stone floor and form a rangoli, ring after ring. Clay lamps light up around it, then the grains hop and spell a greeting.",
+ "duration": 7.5,
+ "endless": true,
+ "props": {
+  "lines": {"type": "lines", "default": ["शुभ", "दीपावली"], "min": 1, "max": 3, "length": 12, "about": "Greeting that the grains form in the middle"},
+  "colors": {"type": "choice", "default": "festive", "options": ["festive", "lotus", "peacock"], "about": "Family of colors"},
+  "lamps": {"type": "number", "default": 10, "min": 0, "max": 16, "whole": true, "about": "Clay lamps around it"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

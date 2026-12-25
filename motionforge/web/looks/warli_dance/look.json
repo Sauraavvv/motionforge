@@ -1,0 +1,13 @@
+{
+ "title": "Warli dance",
+ "space": "2D",
+ "about": "White figures on a mud wall, after the wall paintings of the Warli people. A musician plays the tarpa, dancers join hands one by one and turn in a spiral while a village grows around them.",
+ "duration": 7,
+ "endless": true,
+ "props": {
+  "title": {"type": "text", "default": "चलो साथ नाचें", "min": 0, "max": 20, "about": "Painted above the dance"},
+  "wall": {"type": "color", "default": "#8E3B20", "about": "Mud wall"},
+  "dancers": {"type": "number", "default": 56, "min": 12, "max": 70, "whole": true, "about": "How many people dance"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

@@ -1,0 +1,14 @@
+{
+ "title": "Paper monsoon",
+ "space": "3D",
+ "about": "A stage of cut paper. Clouds come down on strings, lightning strikes, rain falls on threads, and the dry hills flip over to green one after another while a girl opens her umbrella.",
+ "duration": 7,
+ "endless": true,
+ "props": {
+  "title": {"type": "text", "default": "पहली बारिश", "min": 1, "max": 16, "about": "Words on the large paper strip"},
+  "subtitle": {"type": "text", "default": "and the hills turn green", "min": 0, "max": 30, "about": "Words on the small strip"},
+  "umbrella": {"type": "color", "default": "#E8312F", "about": "Umbrella"},
+  "green": {"type": "color", "default": "#2F9A5D", "about": "Hills after the rain"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

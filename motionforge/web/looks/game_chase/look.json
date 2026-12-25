@@ -1,0 +1,61 @@
+{
+ "retired": true,
+ "title": "Early 2000s console game",
+ "space": "3D",
+ "about": "A police chase in a rainy neon city with a radar, wanted stars and a big gold title. Soft low-resolution 3D with interlace lines.",
+ "duration": 4.4,
+ "props": {
+  "title": {
+   "type": "text",
+   "default": "MISSION PASSED",
+   "min": 1,
+   "max": 16,
+   "about": "The gold line"
+  },
+  "sub": {
+   "type": "text",
+   "default": "home before bingo",
+   "min": 0,
+   "max": 26,
+   "about": "The line under it"
+  },
+  "prompt": {
+   "type": "text",
+   "default": "Press ✕ to drift",
+   "min": 0,
+   "max": 22,
+   "about": "With at most one of ✕ ○ □ △"
+  },
+  "plate": {
+   "type": "text",
+   "default": "NANA",
+   "min": 0,
+   "max": 7,
+   "about": "Number plate"
+  },
+  "car": {
+   "type": "color",
+   "default": "#d8c49a",
+   "about": "Her car"
+  },
+  "cardigan": {
+   "type": "color",
+   "default": "#e0568c",
+   "about": "Her cardigan"
+  },
+  "stars": {
+   "type": "number",
+   "default": 5,
+   "min": 1,
+   "max": 5,
+   "about": "Wanted stars that light up",
+   "whole": true
+  }
+ },
+ "source": {
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "author": "Artem Novitckii",
+  "path": "skills/ps2"
+ }
+}

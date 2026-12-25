@@ -1,0 +1,12 @@
+{
+ "title": "Storm on an old console",
+ "space": "3D",
+ "about": "Mid-nineties 3D with 240 lines, trembling corners and few colors. A small boat is lost in a storm until an old keeper lights the lighthouse. The words are typed into a game window.",
+ "duration": 7.5,
+ "props": {
+  "lines": {"type": "lines", "default": ["The storm took the stars.", "So she lit one herself.", "And everyone came home."], "min": 3, "max": 3, "length": 40, "about": "Three lines, one for each scene"},
+  "boat": {"type": "color", "default": "#D8402F", "about": "Hull of the boat"},
+  "window": {"type": "color", "default": "#1C2A8C", "about": "Window with the words"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}

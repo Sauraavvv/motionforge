@@ -1,0 +1,48 @@
+{
+ "title": "Puffy 3D words",
+ "space": "3D",
+ "about": "Inflated letters in real 3D. They blow up one after another and sway under studio lights, in candy, clay, chrome, gold or foil. Works in English and Hindi.",
+ "duration": 4,
+ "endless": true,
+ "props": {
+  "lines": {
+   "type": "lines",
+   "default": [
+    "Hello",
+    "दोस्तों"
+   ],
+   "min": 1,
+   "max": 3,
+   "length": 12,
+   "about": "Short lines make fat letters"
+  },
+  "material": {
+   "type": "choice",
+   "default": "candy",
+   "options": [
+    "candy",
+    "clay",
+    "chrome",
+    "gold",
+    "foil"
+   ],
+   "about": "Candy is glossy, clay moves in stop motion, foil is a party balloon"
+  },
+  "color": {
+   "type": "color",
+   "default": "#FF4F8B",
+   "about": "Letters. Chrome and gold ignore it"
+  },
+  "back": {
+   "type": "color",
+   "default": "#FFD9E4",
+   "about": "Backdrop"
+  }
+ },
+ "source": {
+  "repository": "",
+  "license": "MIT",
+  "author": "MotionForge",
+  "path": ""
+ }
+}

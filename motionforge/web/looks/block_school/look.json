@@ -1,0 +1,55 @@
+{
+ "retired": true,
+ "title": "Blocky game people",
+ "space": "3D",
+ "about": "Rounded plastic people in a bright classroom. The floor turns to lava and one of them jumps from desk to desk.",
+ "duration": 4.4,
+ "props": {
+  "lines": {
+   "type": "lines",
+   "default": [
+    "the floor",
+    "is",
+    "LAVA"
+   ],
+   "min": 1,
+   "max": 3,
+   "length": 14,
+   "about": "Captions. The last one is the big one, best up to 8 letters"
+  },
+  "oof": {
+   "type": "text",
+   "default": "oof",
+   "min": 0,
+   "max": 8,
+   "about": "Over the classmate who falls"
+  },
+  "board": {
+   "type": "lines",
+   "default": [
+    "NO",
+    "RUNNING"
+   ],
+   "min": 1,
+   "max": 2,
+   "length": 9,
+   "about": "Chalk writing in Latin letters, digits and ! ? + - ="
+  },
+  "hoodie": {
+   "type": "color",
+   "default": "#2f6bff",
+   "about": "The hero"
+  },
+  "beanie": {
+   "type": "color",
+   "default": "#ffc928",
+   "about": "His hat"
+  }
+ },
+ "source": {
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "author": "Artem Novitckii",
+  "path": "skills/roblox"
+ }
+}

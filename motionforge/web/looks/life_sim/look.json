@@ -1,0 +1,55 @@
+{
+ "retired": true,
+ "title": "2004 life simulation",
+ "space": "3D",
+ "about": "A cut-away house seen from above, need bars and a pop-up message. The toaster explodes.",
+ "duration": 4.4,
+ "props": {
+  "lines": {
+   "type": "lines",
+   "default": [
+    "New skill: Cooking",
+    "level 0"
+   ],
+   "min": 1,
+   "max": 2,
+   "length": 24,
+   "about": "The game message"
+  },
+  "needs": {
+   "type": "lines",
+   "default": [
+    "Hunger",
+    "Fun",
+    "Comfort",
+    "Energy"
+   ],
+   "min": 4,
+   "max": 4,
+   "length": 9,
+   "about": "Words of the four bars"
+  },
+  "wallpaper": {
+   "type": "choice",
+   "default": "teal",
+   "options": [
+    "teal",
+    "mustard",
+    "rose",
+    "sky"
+   ],
+   "about": "The kitchen"
+  },
+  "shirt": {
+   "type": "color",
+   "default": "#6a5136",
+   "about": "T-shirt"
+  }
+ },
+ "source": {
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "author": "Artem Novitckii",
+  "path": "skills/sims"
+ }
+}

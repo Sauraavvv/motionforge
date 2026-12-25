@@ -1,0 +1,14 @@
+{
+ "retired": true,
+ "title": "A folk painting comes alive",
+ "space": "2D",
+ "about": "A seed grows a mirrored folk-art plant, its flower opens and a firebird spreads its tail. One beat of the wings turns the whole picture from night blue to red and gold.",
+ "duration": 5,
+ "props": {},
+ "source": {
+  "repository": "https://github.com/krisuuu2/code-animation-skill",
+  "license": "MIT",
+  "author": "krisuuu2",
+  "path": "kit/scenes/folk_art"
+ }
+}

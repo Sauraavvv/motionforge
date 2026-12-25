@@ -1,0 +1,71 @@
+{
+ "retired": true,
+ "title": "Paper collage map",
+ "space": "3D",
+ "about": "A desk with a folded map, paper cut-outs, red yarn and a headline that gets a highlighter swipe. Stop motion.",
+ "duration": 4.4,
+ "props": {
+  "title": {
+   "type": "lines",
+   "default": [
+    "Why planes",
+    "avoid Tibet"
+   ],
+   "min": 1,
+   "max": 2,
+   "length": 24,
+   "about": "Headline. Longer lines shrink"
+  },
+  "highlight": {
+   "type": "text",
+   "default": "Tibet",
+   "min": 0,
+   "max": 24,
+   "about": "The part of the headline that the marker swipes, spelled the same way"
+  },
+  "label": {
+   "type": "text",
+   "default": "avg 14,800 ft",
+   "min": 0,
+   "max": 18,
+   "about": "The number on the yellow strip"
+  },
+  "region": {
+   "type": "text",
+   "default": "TIBET",
+   "min": 0,
+   "max": 10,
+   "about": "Word on the yellow cut-out"
+  },
+  "from": {
+   "type": "text",
+   "default": "EUROPE",
+   "min": 0,
+   "max": 12,
+   "about": "Where the route starts"
+  },
+  "to": {
+   "type": "text",
+   "default": "EAST ASIA",
+   "min": 0,
+   "max": 18,
+   "about": "Where the route ends. Two words make two strips"
+  },
+  "accent": {
+   "type": "color",
+   "default": "#ffd800",
+   "about": "The one loud color"
+  },
+  "line": {
+   "type": "color",
+   "default": "#e0261c",
+   "about": "The route"
+  }
+ },
+ "source": {
+  "repository": "https://github.com/artemnovitckii/claude-animation-skills",
+  "license": "MIT",
+  "author": "Artem Novitckii",
+  "path": "skills/vox"
+ }
+}

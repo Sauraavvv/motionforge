@@ -1,0 +1,22 @@
+{
+ "retired": true,
+ "title": "A woodblock print unfolds",
+ "space": "3D",
+ "about": "A great wave printed from carved blocks turns into real space. Foam claws become cranes that fly to a red sun. Wood grain, washi paper and hand-cut outlines.",
+ "duration": 5,
+ "props": {
+  "detail": {
+   "type": "number",
+   "default": 0.3,
+   "min": 0.1,
+   "max": 1,
+   "about": "More passes give smoother edges and take longer to draw"
+  }
+ },
+ "source": {
+  "repository": "https://github.com/krisuuu2/code-animation-skill",
+  "license": "MIT",
+  "author": "krisuuu2",
+  "path": "kit/scenes/woodblock"
+ }
+}

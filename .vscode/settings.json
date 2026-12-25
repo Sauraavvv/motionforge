@@ -1,0 +1,20 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.testing.unittestEnabled": true,
+  "python.testing.unittestArgs": [
+    "-s",
+    "tests",
+    "-v"
+  ],
+  "python.testing.pytestEnabled": false,
+  "json.schemas": [
+    {
+      "fileMatch": [
+        "/examples/dawn.json",
+        "/examples/lens.json",
+        "/examples/walk.json"
+      ],
+      "url": "./examples/scene.schema.json"
+    }
+  ]
+}

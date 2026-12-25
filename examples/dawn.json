@@ -1,0 +1,15 @@
+{
+  "version": 1, "fps": 24, "frames": 144,
+  "layers": [
+    {"id":"morning","kind":"sky","color":"#5AB8C0","tracks":{}},
+    {"id":"sun","kind":"disc","color":"#FFF7D7","tracks":{"x":[{"frame":0,"value":310}],"y":[{"frame":0,"value":210}],"scale":[{"frame":0,"value":1.12}]}},
+    {"id":"alps","kind":"ridge","color":"#639499","tracks":{"x":[{"frame":0,"value":0},{"frame":72,"value":-14},{"frame":144,"value":0}]}},
+    {"id":"geese","kind":"birds","color":"#244354","tracks":{"x":[{"frame":0,"value":-180,"ease":"linear"},{"frame":144,"value":1330}],"y":[{"frame":0,"value":265},{"frame":86,"value":120},{"frame":144,"value":160}]}},
+    {"id":"ember","kind":"balloon","color":"#F04A28","tracks":{
+      "x":[{"frame":0,"value":728},{"frame":72,"value":824},{"frame":144,"value":728}],
+      "y":[{"frame":0,"value":262},{"frame":56,"value":204},{"frame":144,"value":262}],
+      "yaw":[{"frame":0,"value":0,"ease":"linear"},{"frame":144,"value":90}],
+      "scale":[{"frame":0,"value":1},{"frame":72,"value":0.92},{"frame":144,"value":1}]}},
+    {"id":"pines","kind":"forest","color":"#143947","tracks":{"y":[{"frame":0,"value":42}],"x":[{"frame":0,"value":0},{"frame":72,"value":-60},{"frame":144,"value":0}]}}
+  ]
+}

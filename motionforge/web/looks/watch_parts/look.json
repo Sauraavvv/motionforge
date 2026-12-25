@@ -1,0 +1,15 @@
+{
+ "title": "Watch taken apart",
+ "space": "3D",
+ "about": "A mechanical watch ticks in front of the camera, tips over and floats apart. Its gears turn, the balance swings, thin lines name the parts, and it closes again.",
+ "duration": 8,
+ "endless": true,
+ "props": {
+  "title": {"type": "text", "default": "Every second, made by hand.", "min": 0, "max": 34, "about": "Words at the end"},
+  "brand": {"type": "text", "default": "SAMAY", "min": 0, "max": 9, "about": "Name on the dial"},
+  "names": {"type": "lines", "default": ["Sapphire glass", "Hands", "Sunburst dial", "Gear train", "Balance wheel", "Gold rotor"], "min": 6, "max": 6, "length": 18, "about": "Names of the parts from top to bottom"},
+  "dial": {"type": "color", "default": "#12407A", "about": "Dial"},
+  "accent": {"type": "color", "default": "#E9A94B", "about": "Gold parts and lines"}
+ },
+ "source": {"repository": "", "license": "MIT", "author": "MotionForge", "path": ""}
+}
