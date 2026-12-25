@@ -26,7 +26,12 @@ jobs:
         with:
           path: script
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: choco install ffmpeg -y --no-progress
+      - run: winget install Gyan.FFmpeg --accept-source-agreements --accept-package-agreements --disable-interactivity
+      # A person answers this question once, when Claude Code opens in a folder for the first time.
+      - name: Trust this folder
+        run: |
+          $yes = @{ hasTrustDialogAccepted = $true }
+          @{ projects = @{ "$pwd" = $yes; "$pwd".Replace('\', '/') = $yes } } | ConvertTo-Json -Depth 5 | Set-Content "$env:USERPROFILE\.claude.json"
       # The quotes around -- matter: PowerShell keeps a bare -- for itself.
       - name: Claude Code connects, from PowerShell
         run: |

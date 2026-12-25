@@ -1,6 +1,6 @@
 # MotionForge • local video maker
 
-One editable timeline for 2D graphics, cartoons with dialogue, stylized or realistic 3D, and [33 ready-made animated styles](#ready-made-styles). You say what you want, and Claude Code or Codex builds it through a local MCP server. The same commands work in a terminal. Everything renders on this Mac. Read [the architecture and milestones](ARCHITECTURE.md) for the design.
+One editable timeline for 2D graphics, cartoons with dialogue, stylized or realistic 3D, and [33 ready-made animated styles](#ready-made-styles). You say what you want, and Claude Code or Codex builds it through a local MCP server. The same commands work in a terminal. Everything renders on your own computer, a Mac or a Windows PC. Read [the architecture and milestones](ARCHITECTURE.md) for the design.
 
 ## Ask for a video
 
@@ -11,11 +11,18 @@ Open this folder in Claude Code or Codex and describe the video, for example: *M
 Another person needs no copy of this folder. Their Claude Code or Codex gets MotionForge with one command.
 
 ```sh
-claude mcp add --scope user motionforge -- uvx --from git+https://github.com/Sauraavvv/motionforge motionforge serve
-codex mcp add motionforge -- uvx --from git+https://github.com/Sauraavvv/motionforge motionforge serve
+claude mcp add --scope user motionforge "--" uvx --from git+https://github.com/Sauraavvv/motionforge motionforge serve
+codex mcp add motionforge "--" uvx --from git+https://github.com/Sauraavvv/motionforge motionforge serve
 ```
 
-They need [uv](https://docs.astral.sh/uv/getting-started/installation/), Git, FFmpeg and Chrome, on a Mac. Python and the packages come by themselves. Blender is needed only for layers of kind `model`. Linux is untested, and Windows does not work yet.
+The same command works on a Mac and on Windows, in PowerShell and in the command prompt. Keep the quotes, because PowerShell swallows a bare `--`. Before that, once:
+
+| | Install |
+|---|---|
+| Mac, with [Homebrew](https://brew.sh) | `brew install uv git ffmpeg` |
+| Windows | `winget install astral-sh.uv Git.Git Gyan.FFmpeg`, then open a new terminal |
+
+Ready-made styles are drawn by Chrome, Edge, Chromium or Brave. Windows already has Edge. Python and the packages come by themselves. Blender is needed only for layers of kind `model`. `speak` works on a Mac only, so import a recording on Windows. 3D styles need a graphics card, also a built-in one. Without any, one frame can take many seconds. Linux is untested.
 
 - Videos are made on their computer. Projects and movies go to `MotionForge` in their home folder. `MOTIONFORGE_WORKSPACE` changes that.
 - The server explains itself through `get_guide`, so no skill file is needed.
@@ -31,12 +38,12 @@ Open this folder in VS Code. Press **Cmd + Shift + B** on a Mac to generate fram
 |---|---|
 | Start from an example | [Balloon at dawn](examples/dawn.json) · [Product shot with a title](examples/lens.json) · [3D character walk](examples/walk.json) · [Cartoon with dialogue](examples/hello_pip.py) · [Reel with crossfades and music](examples/reel.py) · [Imported character meets Pip](examples/friends.py) · [Pip talks, word by word](examples/talk.py) · [Every ready-made style](examples/styles.py) · [One movie for each style](examples/samples.py) · [Music and sounds for them](motionforge/score.py) |
 | Plan the next feature | [Architecture](ARCHITECTURE.md) · [Interactive map for the browser](docs/architecture-map.html) |
-| Change the engine | [Schemas and store](motionforge/core.py) · [Edits](motionforge/edit.py) · [Templates](motionforge/templates.py) · [Compositor](motionforge/render.py) · [Titles and artwork](motionforge/vector.py) · [Frame cache](motionforge/cache.py) · [Export](motionforge/export.py) · [Queue](motionforge/jobs.py) |
+| Change the engine | [Schemas and store](motionforge/core.py) · [Edits](motionforge/edit.py) · [Templates](motionforge/templates.py) · [Compositor](motionforge/render.py) · [Titles and artwork](motionforge/vector.py) · [Frame cache](motionforge/cache.py) · [Export](motionforge/export.py) · [Queue](motionforge/jobs.py) · [What differs on Windows](motionforge/system.py) |
 | Change characters and 3D | [Clips, steps and springs](motionforge/motion.py) · [Drawn Pip](motionforge/puppet.py) · [Blender session](motionforge/blender.py) · [Blender stage](motionforge/stage.py) · [Imported skeletons](motionforge/rigs.py) · [Imported models in Blender](motionforge/cast.py) |
 | Change the ready-made styles | [What they accept](motionforge/looks.py) · [Chrome](motionforge/browser.py) · [The scenes](motionforge/web/looks) · [Sources and licenses](motionforge/web/NOTICE.md) |
 | Change sound and checks | [Mix and mouth](motionforge/audio.py) · [Text to speech sounds](motionforge/words.py) · [When each word is said](motionforge/align.py) · [Mouth shapes](motionforge/lips.py) · [Asset library](motionforge/assets.py) · [Checks and notes](motionforge/quality.py) |
 | Extend agent tools | [MCP server](motionforge/server.py) · [Codex skill](.agents/skills/motionforge/SKILL.md) · [Claude skill](.claude/skills/motionforge/SKILL.md) |
-| Check changes | [Core](tests/test_core.py) · [Edits](tests/test_edit.py) · [Layers and sound](tests/test_layers.py) · [Crossfades](tests/test_crossfade.py) · [Motion](tests/test_motion.py) · [3D passes](tests/test_blender.py) · [Imported characters](tests/test_rigs.py) · [Lips](tests/test_lips.py) · [Queue and cache](tests/test_jobs.py) · [Two MCP clients](tests/test_mcp.py) · [Templates](tests/test_templates.py) · [Ready-made styles](tests/test_looks.py) · [Installed copy and music](tests/test_package.py) |
+| Check changes | [Core](tests/test_core.py) · [Edits](tests/test_edit.py) · [Layers and sound](tests/test_layers.py) · [Crossfades](tests/test_crossfade.py) · [Motion](tests/test_motion.py) · [3D passes](tests/test_blender.py) · [Imported characters](tests/test_rigs.py) · [Lips](tests/test_lips.py) · [Queue and cache](tests/test_jobs.py) · [Two MCP clients](tests/test_mcp.py) · [Templates](tests/test_templates.py) · [Ready-made styles](tests/test_looks.py) · [Installed copy and music](tests/test_package.py) · [Windows and Mac](tests/test_system.py) · [The one command, as a new user](tests/new_user.py) |
 
 ## Try the working shot
 
@@ -261,7 +268,9 @@ python3 -m unittest discover -s tests -v
 MF_FULL_TEST=1 python3 -m unittest discover -s tests -v
 ```
 
-The full run also exports through real MCP sessions, renders every 3D subject and style in Blender, and draws every ready-made style in both shapes. The normal run uses a stand-in for Blender and opens Chrome for a few frames. Every test uses a temporary workspace. None requires an account or calls a hosted model.
+The full run also exports through real MCP sessions, renders every 3D subject and style in Blender, and draws every ready-made style in both shapes. The normal run uses a stand-in for Blender and opens Chrome for a few frames. Every test uses a temporary workspace. None requires an account or calls a hosted model. `python tests/all.py` runs the files side by side.
+
+Every push to GitHub runs the tests on a real Windows computer, installs MotionForge there with the one command, and makes a video with it. See [the workflow](.github/workflows/windows.yml).
 
 ## Scope
 

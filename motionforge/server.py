@@ -139,7 +139,7 @@ def inspect_rig(asset:str,bones:dict[str,str]|None=None) -> dict:
 
 @app.tool()
 def speak(text:str,voice:str='Samantha',name:str|None=None) -> dict:
-    """Record a spoken line with a voice installed on this Mac, offline, and return its asset ID and length.
+    """Record a spoken line with a voice installed on this Mac, offline, and return its asset ID and length. Not available on Windows.
     Lips form its words in English and Hindi. match_lips tells when each word is said.
     Lekha speaks Hindi. Apple licenses system voices for personal, non-commercial use, so import a recording for anything else."""
     return assets.speak(text,voice,name)
