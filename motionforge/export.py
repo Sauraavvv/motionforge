@@ -49,7 +49,7 @@ def encode(doc,start,end,path,tick=lambda done,reused,passes:None):
         except BrokenPipeError:
             pass  # FFmpeg stopped early. Its exit status and log explain why.
         except BaseException:
-            proc.kill()
+            system.end(proc)  # Together with its helpers, because FFmpeg from Chocolatey or Scoop is only a starter for the real one.
             raise
         finally:
             with suppress(BrokenPipeError):

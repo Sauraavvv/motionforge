@@ -27,14 +27,41 @@ jobs:
           path: script
       - uses: astral-sh/setup-uv@v10.4.2
       - run: choco install ffmpeg -y --no-progress
-      - name: Claude Code connects
+      # The quotes around -- matter: PowerShell keeps a bare -- for itself.
+      - name: Claude Code connects, from PowerShell
         run: |
           npm install -g @anthropic-ai/claude-code
-          claude mcp add --scope user motionforge -- uvx --from $env:SOURCE motionforge serve
-          claude mcp get motionforge
-          claude mcp get motionforge | Select-String Connected -Quiet | ForEach-Object { if (-not $_) { exit 1 } }
+          claude mcp add --scope user motionforge "--" uvx --from $env:SOURCE motionforge serve
+          $said = claude mcp get motionforge | Out-String
+          $said
+          if ($said -notmatch 'Connected') { exit 1 }
+          claude mcp remove motionforge -s user
+      - name: Claude Code connects, from the command prompt
+        shell: cmd
+        run: |
+          call claude mcp add --scope user motionforge "--" uvx --from %SOURCE% motionforge serve
+          call claude mcp get motionforge > said.txt
+          type said.txt
+          call claude mcp remove motionforge -s user
+          findstr Connected said.txt
+      - name: Claude Code connects, without Node
+        run: |
+          npm uninstall -g @anthropic-ai/claude-code
+          irm https://claude.ai/install.ps1 | iex
+          $claude = "$env:USERPROFILE\.local\bin\claude.exe"
+          & $claude mcp add --scope user motionforge "--" uvx --from $env:SOURCE motionforge serve
+          $said = & $claude mcp get motionforge | Out-String
+          $said
+          if ($said -notmatch 'Connected') { exit 1 }
       - name: A new user makes a video
         run: uv run --no-project --python 3.13 --with mcp==1.27.2 python script\tests\new_user.py $env:SOURCE out
+      - name: Edge draws too
+        run: |
+          $env:MOTIONFORGE_CHROME = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+          $env:MOTIONFORGE_WORKSPACE = "$pwd\edge"
+          $project = uvx --from $env:SOURCE motionforge new edge --template bold_words --shape portrait
+          $path = (uvx --from $env:SOURCE motionforge preview $project --frame 40)[-1]
+          Copy-Item $path out\edge.png
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
